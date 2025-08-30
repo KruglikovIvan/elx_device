@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../ui/home_theme.dart';
+import '../models/device_item.dart';
+
+class DevicesGridSection {
+  static List<Widget> slivers(List<DeviceItem> devices) => [
+    SliverPadding(
+      padding: const EdgeInsets.fromLTRB(HomeDims.hPad, 0, HomeDims.hPad, 0),
+      sliver: SliverToBoxAdapter(
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Устройства',
+                semanticsLabel: 'Устройства',
+                style: TextStyle(
+                  color: HomeColors.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: () {/* add device */},
+              icon: const Icon(Icons.add, color: HomeColors.textPrimary),
+              splashRadius: 20,
+            ),
+          ],
+        ),
+      ),
+    ),
+    SliverPadding(
+      padding: const EdgeInsets.fromLTRB(HomeDims.hPad, 8, HomeDims.hPad, 24),
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          mainAxisExtent: HomeDims.deviceTileH,
+        ),
+        itemCount: devices.length,
+        itemBuilder: (_, i) => DeviceTile(item: devices[i]),
+      ),
+    ),
+  ];
+}
+
+/// Один тайл устройства (как у тебя было)
+class DeviceTile extends StatefulWidget {
+  const DeviceTile({super.key, required this.item});
+  final DeviceItem item;
+
+  @override
+  State<DeviceTile> createState() => _DeviceTileState();
+}
+
+class _DeviceTileState extends State<DeviceTile> {
+  late bool _on = widget.item.enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final bgColor = _on ? HomeColors.card2 : HomeColors.card;
+    final icColor = _on ? HomeColors.brand : HomeColors.deviceIconInactive;
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(HomeDims.radius12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(HomeDims.radius12),
+        onTap: () => setState(() => _on = !_on),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  SvgPicture.asset(
+                    widget.item.icon,
+                    width: 26,
+                    height: 26,
+                    colorFilter: ColorFilter.mode(icColor, BlendMode.srcIn),
+                  ),
+                  const Spacer(),
+                  Transform.scale(
+                    scale: 0.9,
+                    child: Switch.adaptive(
+                      value: _on,
+                      activeThumbColor: HomeColors.brand,
+                      activeTrackColor: HomeColors.activeTrackColor,
+                      inactiveThumbColor: HomeColors.inactiveThumbColor,
+                      inactiveTrackColor: HomeColors.inactiveTrackColor,
+                      trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          return Colors.transparent;
+                        }
+                        return Colors.transparent;
+                      }),
+                      onChanged: (v) => setState(() => _on = v),
+                      thumbIcon: WidgetStateProperty.resolveWith((states) {
+                        final selected = states.contains(WidgetState.selected);
+                        return Icon(
+                          Icons.circle,
+                          size: 20,
+                          color: selected ? HomeColors.brand : HomeColors.inactiveThumbColor,
+                        );
+                      }),
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                widget.item.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: HomeColors.textPrimary,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                  letterSpacing: 0,
+                ),
+              ),
+              Text(
+                widget.item.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: HomeColors.textPrimary.withValues(alpha: 0.6),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

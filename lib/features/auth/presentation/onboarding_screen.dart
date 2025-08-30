@@ -1,102 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import 'ui/auth_theme.dart';
+import 'widgets/auth_widgets.dart';
+import 'package:elx_device/app/router.dart';
 
-class OnboardingScreen extends StatefulWidget {
+class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
 
   @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
-}
-
-class _OnboardingScreenState extends State<OnboardingScreen> {
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    const loader = SvgAssetLoader('assets/images/bg_waves.svg');
-    const loader2 = SvgAssetLoader('assets/images/onboarding_screen_logo.svg');
-    svg.cache.putIfAbsent(loader.cacheKey(null), () => loader.loadBytes(null));
-    svg.cache.putIfAbsent(loader2.cacheKey(null), () => loader2.loadBytes(null));
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Color(0xFF18171C),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          SvgPicture.asset(
-            'assets/images/bg_waves.svg',
-            fit: BoxFit.fitWidth,
-            alignment: Alignment.topCenter,
-            placeholderBuilder: (_) => const ColoredBox(color: Color(0xFF121216)),
-            width: double.infinity,
-            height: double.infinity,
-          ),
+    final screenW = MediaQuery.sizeOf(context).width;
 
-          // Контент
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-              child: Column(
-                children: [
-                  const Spacer(),
-                  Center(
-                    child: Column(
-                      children: [
-                        SvgPicture.asset(
-                          'assets/images/onboarding_screen_logo.svg',
-                          width: 270,
-                          height: 260,
-                          fit: BoxFit.contain,
-                        ),
-                        SizedBox(height: 14),
-                        Text(
-                          'Интеллектуальные решения',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w400,
-                            color: Colors.white,
-                            fontSize: 16
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    )
-                  ),
-                  // логотип, тексты — подставь свои ассеты/стили
-                  // ...
-                  const Spacer(),
-                  SizedBox(
-                    width: 358,
-                    height: 48,
-                    child: FilledButton(
-                      onPressed: () {
-                        // пример навигации далее (поменяй на свой маршрут)
-                        // context.go('/login');
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFB0CB1F),
-                        foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                          'НАЧАТЬ',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                            letterSpacing: 0.25
-                          )
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+    return AuthScaffold(
+      background: SvgPicture.asset(
+        'assets/images/bg_waves.svg',
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.topCenter,
+        placeholderBuilder: (_) => const ColoredBox(color: AuthColors.bg),
       ),
+      children: [
+        const Spacer(),
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(
+                'assets/images/onboarding_screen_logo.svg',
+                width: screenW * 0.69,
+                fit: BoxFit.contain,
+                semanticsLabel: 'ELX-DEVICE',
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Интеллектуальные решения',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AuthColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Spacer(),
+        FilledButton(
+          onPressed: () {
+            context.goNamed(AppRoute.login.name);
+          },
+          style: authPrimaryButtonStyle(),
+          child: const Text('НАЧАТЬ'),
+        ),
+        const SizedBox(height: 16),
+      ],
     );
   }
 }

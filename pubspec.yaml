@@ -71,6 +71,23 @@ flutter:
     - assets/images/onboarding_screen_logo.svg
     - assets/images/logo_elx_full.svg
     - assets/icons/google_icon.svg
+    - assets/icons/home_icon.svg
+    - assets/icons/programs_icon.svg
+    - assets/icons/settings_icon.svg
+    - assets/icons/stats_icon.svg
+    - assets/icons/temperature_icon.svg
+    - assets/icons/humidity_icon.svg
+    - assets/icons/menu_icon.svg
+    - assets/icons/notifications_icon.svg
+    - assets/icons/filters_icon.svg
+    - assets/images/rooms/bedroom.jpg
+    - assets/images/rooms/bathroom.jpg
+    - assets/images/rooms/kitchen.jpg
+    - assets/icons/lamp_icon.svg
+    - assets/icons/air_purifier_icon.svg
+    - assets/icons/fan_icon.svg
+    - assets/icons/smart_tv_icon.svg
+    - assets/icons/air_conditioner_icon.svg
 
   # To add assets to your application, add an assets section, like this:
   # assets:
