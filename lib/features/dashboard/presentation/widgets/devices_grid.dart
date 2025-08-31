@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../data/models/room_obx.dart';
+import '../state/obx_providers.dart';
 import '../ui/home_theme.dart';
-import '../models/device_item.dart';
 
 class DevicesGridSection {
-  static List<Widget> slivers(List<DeviceItem> devices) => [
+  static List<Widget> sliversFrom(AsyncValue<List<DeviceObx>> devices) => [
     SliverPadding(
       padding: const EdgeInsets.fromLTRB(HomeDims.hPad, 0, HomeDims.hPad, 0),
       sliver: SliverToBoxAdapter(
@@ -31,45 +33,52 @@ class DevicesGridSection {
         ),
       ),
     ),
-    SliverPadding(
-      padding: const EdgeInsets.fromLTRB(HomeDims.hPad, 8, HomeDims.hPad, 24),
-      sliver: SliverGrid.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          mainAxisExtent: HomeDims.deviceTileH,
+    devices.when(
+      data: (items) => SliverPadding(
+        padding: const EdgeInsets.fromLTRB(HomeDims.hPad, 8, HomeDims.hPad, 24),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: HomeDims.deviceTileH,
+          ),
+          itemCount: items.length,
+          itemBuilder: (_, i) => DeviceTile(item: items[i]),
         ),
-        itemCount: devices.length,
-        itemBuilder: (_, i) => DeviceTile(item: devices[i]),
+      ),
+      loading: () => const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ),
+      error: (e, _) => SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text('Ошибка загрузки устройств: $e', style: const TextStyle(color: Colors.red)),
+        ),
       ),
     ),
   ];
 }
 
 /// Один тайл устройства (как у тебя было)
-class DeviceTile extends StatefulWidget {
+class DeviceTile extends ConsumerWidget {
   const DeviceTile({super.key, required this.item});
-  final DeviceItem item;
+  final DeviceObx item;
 
   @override
-  State<DeviceTile> createState() => _DeviceTileState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final repo = ref.watch(devicesRepoProvider);
+    final on = item.enabled;
 
-class _DeviceTileState extends State<DeviceTile> {
-  late bool _on = widget.item.enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final bgColor = _on ? HomeColors.card2 : HomeColors.card;
-    final icColor = _on ? HomeColors.brand : HomeColors.deviceIconInactive;
+    final bgColor = on ? HomeColors.card2 : HomeColors.card;
+    final icColor = on ? HomeColors.brand : HomeColors.deviceIconInactive;
 
     return Material(
       color: bgColor,
       borderRadius: BorderRadius.circular(HomeDims.radius12),
       child: InkWell(
         borderRadius: BorderRadius.circular(HomeDims.radius12),
-        onTap: () => setState(() => _on = !_on),
+        onTap: () => repo.setEnabled(item.id, !on),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -78,7 +87,7 @@ class _DeviceTileState extends State<DeviceTile> {
               Row(
                 children: [
                   SvgPicture.asset(
-                    widget.item.icon,
+                    item.icon,
                     width: 26,
                     height: 26,
                     colorFilter: ColorFilter.mode(icColor, BlendMode.srcIn),
@@ -87,7 +96,7 @@ class _DeviceTileState extends State<DeviceTile> {
                   Transform.scale(
                     scale: 0.9,
                     child: Switch.adaptive(
-                      value: _on,
+                      value: on,
                       activeThumbColor: HomeColors.brand,
                       activeTrackColor: HomeColors.activeTrackColor,
                       inactiveThumbColor: HomeColors.inactiveThumbColor,
@@ -98,7 +107,7 @@ class _DeviceTileState extends State<DeviceTile> {
                         }
                         return Colors.transparent;
                       }),
-                      onChanged: (v) => setState(() => _on = v),
+                      onChanged: (v) => repo.setEnabled(item.id, v),
                       thumbIcon: WidgetStateProperty.resolveWith((states) {
                         final selected = states.contains(WidgetState.selected);
                         return Icon(
@@ -113,7 +122,7 @@ class _DeviceTileState extends State<DeviceTile> {
               ),
               const Spacer(),
               Text(
-                widget.item.title,
+                item.type,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -124,7 +133,7 @@ class _DeviceTileState extends State<DeviceTile> {
                 ),
               ),
               Text(
-                widget.item.subtitle,
+                item.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

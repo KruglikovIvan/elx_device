@@ -22,7 +22,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(1, 2149858817525486410),
     name: 'DeviceObx',
-    lastPropertyId: const obx_int.IdUid(5, 5561902535378857902),
+    lastPropertyId: const obx_int.IdUid(6, 8241801283880827036),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -56,6 +56,12 @@ final _entities = <obx_int.ModelEntity>[
         flags: 520,
         indexId: const obx_int.IdUid(1, 7185445886523658948),
         relationTarget: 'RoomObx',
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(6, 8241801283880827036),
+        name: 'type',
+        type: 9,
+        flags: 0,
       ),
     ],
     relations: <obx_int.ModelRelation>[],
@@ -173,12 +179,14 @@ obx_int.ModelDefinition getObjectBoxModel() {
       objectToFB: (DeviceObx object, fb.Builder fbb) {
         final nameOffset = fbb.writeString(object.name);
         final iconOffset = fbb.writeString(object.icon);
-        fbb.startTable(6);
+        final typeOffset = fbb.writeString(object.type);
+        fbb.startTable(7);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, nameOffset);
         fbb.addOffset(2, iconOffset);
         fbb.addBool(3, object.enabled);
         fbb.addInt64(4, object.room.targetId);
+        fbb.addOffset(5, typeOffset);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -191,6 +199,9 @@ obx_int.ModelDefinition getObjectBoxModel() {
           4,
           0,
         );
+        final typeParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 14, '');
         final nameParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 6, '');
@@ -205,6 +216,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         );
         final object = DeviceObx(
           id: idParam,
+          type: typeParam,
           name: nameParam,
           icon: iconParam,
           enabled: enabledParam,
@@ -317,6 +329,11 @@ class DeviceObx_ {
   /// See [DeviceObx.room].
   static final room = obx.QueryRelationToOne<DeviceObx, RoomObx>(
     _entities[0].properties[4],
+  );
+
+  /// See [DeviceObx.type].
+  static final type = obx.QueryStringProperty<DeviceObx>(
+    _entities[0].properties[5],
   );
 }
 

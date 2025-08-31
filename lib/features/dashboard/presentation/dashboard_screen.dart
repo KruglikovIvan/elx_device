@@ -1,4 +1,6 @@
 import 'package:elx_device/features/dashboard/presentation/demo_data/demo.dart';
+import 'package:elx_device/features/dashboard/presentation/state/devices_providers.dart';
+import 'package:elx_device/features/dashboard/presentation/state/room_providers.dart';
 import 'package:elx_device/features/dashboard/presentation/state/screen_context.dart';
 import 'package:elx_device/features/dashboard/presentation/widgets/devices_grid.dart';
 import 'package:elx_device/features/dashboard/presentation/widgets/home_scaffold.dart';
@@ -13,16 +15,18 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cfg = ref.watch(topBarConfigProvider);
 
+    final devicesAsync = (cfg.mode == ScreenMode.room)
+        ? ref.watch(devicesByRoomSlugProvider(ref.watch(currentRoomSlugProvider)!))
+        : ref.watch(devicesAllProvider);
+
     return HomeScaffold(
       body: Expanded(
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: const SizedBox(height: 24)),
-            if (cfg.showRoomsCarousel)
-              SliverToBoxAdapter(child: RoomsCarousel()),
-            if (cfg.showRoomsCarousel)
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
-            ...DevicesGridSection.slivers(DemoDevices.demoDevices),
+            if (cfg.showRoomsCarousel) SliverToBoxAdapter(child: RoomsCarousel()),
+            if (cfg.showRoomsCarousel) const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            ...DevicesGridSection.sliversFrom(devicesAsync),
           ],
         ),
       ),

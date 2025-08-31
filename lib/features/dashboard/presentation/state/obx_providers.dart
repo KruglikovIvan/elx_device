@@ -22,9 +22,9 @@ final seedProvider = FutureProvider<void>((ref) async {
 
     obx.rooms.putMany([kitchen, bath, living]);
 
-    final d1 = DeviceObx(name: 'Освещение', icon: 'assets/icons/devices/lamp_icon.svg', enabled: true)..room.target = kitchen;
-    final d2 = DeviceObx(name: 'Кондиционер', icon: 'assets/icons/devices/air_conditioner_icon.svg')..room.target = kitchen;
-    final d3 = DeviceObx(name: 'Очиститель воздуха', icon: 'assets/icons/devices/air_purifier_icon.svg', enabled: true)..room.target = living;
+    final d1 = DeviceObx(type: 'Освещение', name: 'Philips hue', icon: 'assets/icons/lamp_icon.svg', enabled: true)..room.target = kitchen;
+    final d2 = DeviceObx(type: 'Кондиционер', name: 'LG I12CGH', icon: 'assets/icons/air_conditioner_icon.svg')..room.target = kitchen;
+    final d3 = DeviceObx(type: 'Очиститель воздуха', name: 'Xiaomi', icon: 'assets/icons/air_purifier_icon.svg', enabled: true)..room.target = living;
     obx.devices.putMany([d1, d2, d3]);
   }
 });
@@ -61,4 +61,38 @@ extension RoomsRepoSlug on RoomsRepoImpl {
 final roomsRepoProvider = Provider<RoomsRepo>((ref) {
   final box = ref.watch(roomsBoxProvider);
   return RoomsRepoImpl(box);
+});
+
+abstract class DevicesRepo {
+  Stream<List<DeviceObx>> watchAll();
+  Stream<List<DeviceObx>> watchByRoomId(int roomId);
+  Future<void> setEnabled(int deviceId, bool enabled);
+}
+
+class DevicesRepoImpl implements DevicesRepo {
+  DevicesRepoImpl(this._devices);
+  final Box<DeviceObx> _devices;
+
+  @override
+  Stream<List<DeviceObx>> watchAll() =>
+      _devices.query().watch(triggerImmediately: true).map((q) => q.find());
+
+  @override
+  Stream<List<DeviceObx>> watchByRoomId(int roomId) =>
+      _devices.query(DeviceObx_.room.equals(roomId))
+          .watch(triggerImmediately: true)
+          .map((q) => q.find());
+
+  @override
+  Future<void> setEnabled(int deviceId, bool enabled) async {
+    final d = _devices.get(deviceId);
+    if (d == null) return;
+    d.enabled = enabled;
+    _devices.put(d);
+  }
+}
+
+final devicesRepoProvider = Provider<DevicesRepo>((ref) {
+  final box = ref.watch(devicesBoxProvider);
+  return DevicesRepoImpl(box);
 });
