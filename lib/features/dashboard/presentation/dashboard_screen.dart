@@ -1,25 +1,30 @@
 import 'package:elx_device/features/dashboard/presentation/demo_data/demo.dart';
+import 'package:elx_device/features/dashboard/presentation/state/screen_context.dart';
 import 'package:elx_device/features/dashboard/presentation/widgets/devices_grid.dart';
 import 'package:elx_device/features/dashboard/presentation/widgets/home_scaffold.dart';
 import 'package:elx_device/features/dashboard/presentation/widgets/rooms_carousel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.userName = 'Иван'});
-  final String userName;
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cfg = ref.watch(topBarConfigProvider);
+
     return HomeScaffold(
-      userName: userName,
       body: Expanded(
-          child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(child:const SizedBox(height: 24)),
-                SliverToBoxAdapter(child: RoomsCarousel()),
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                ...DevicesGridSection.slivers(DemoDevices.demoDevices),
-              ]
-          )
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: const SizedBox(height: 24)),
+            if (cfg.showRoomsCarousel)
+              SliverToBoxAdapter(child: RoomsCarousel()),
+            if (cfg.showRoomsCarousel)
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            ...DevicesGridSection.slivers(DemoDevices.demoDevices),
+          ],
+        ),
       ),
     );
   }

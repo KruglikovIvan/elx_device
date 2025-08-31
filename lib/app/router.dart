@@ -1,4 +1,5 @@
 import 'package:elx_device/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:elx_device/features/dashboard/presentation/state/screen_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,11 +20,23 @@ enum AppRoute {
   recoverPassword('/recover-password'),
   verifyCode('/verify-code'),
   changePassword('/change-password'),
-  home('/home');
+  home('/home'),
+  room('/room');
 
   const AppRoute(this.path);
   final String path;
   String get name => toString().split('.').last;
+}
+
+class RoomTopBarArgs {
+  const RoomTopBarArgs({
+    required this.backgroundImage,
+    required this.title,
+    required this.subtitle,
+  });
+  final String backgroundImage;
+  final String title;
+  final String subtitle;
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -74,6 +87,32 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoute.home.path,
         name: AppRoute.home.name,
         pageBuilder: (ctx, state) => const NoTransitionPage(child: HomeScreen()),
+      ),
+      GoRoute(
+        path: AppRoute.room.path,
+        name: AppRoute.room.name,
+        pageBuilder: (ctx, state) {
+          final args = state.extra as RoomTopBarArgs;
+          return NoTransitionPage(
+            child: ProviderScope(
+              overrides: [
+                screenModeProvider.overrideWithValue(ScreenMode.room),
+                topBarConfigProvider.overrideWithValue(
+                  TopBarConfig(
+                    mode: ScreenMode.room,
+                    roomTitle: args.title,
+                    roomSubtitle: args.subtitle,
+                    backgroundImage: args.backgroundImage,
+                    showBack: true,
+                    showBell: false,
+                    showRoomsCarousel: false,
+                  ),
+                ),
+              ],
+              child: const HomeScreen(),
+            ),
+          );
+        },
       ),
     ],
 

@@ -17,8 +17,11 @@ class HomeColors {
 
 class HomeDims {
   static const hPad = 16.0;
+  static const vPad = 16.0;
   static const radius12 = 12.0;
   static const radius16 = 16.0;
   static const roomHeight = 180.0;
   static const deviceTileH = 116.0;
+  static const topBarH = 130.0;
+  static const topBarWithImageH = 160.0;
 }
