@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/models/room_obx.dart';
 import '../models/room.dart';
 import '../models/room_card_item.dart';
+import 'obx_providers.dart';
 
-final currentRoomIdProvider = Provider<String>((ref) {
+final currentRoomSlugProvider = Provider<String?>((_) {
   throw UnimplementedError('currentRoomIdProvider must be overridden in route scope');
 });
 
-final roomProvider = FutureProvider.family<Room, String>((ref, id) async {
-  final room = DemoRooms.map[id];
-  if (room == null) throw StateError('Room $id not found');
-  return room;
+final roomBySlugProvider = StreamProvider.family<RoomObx?, String>((ref, slug) {
+  final repo = ref.watch(roomsRepoProvider) as RoomsRepoImpl;
+  return repo.watchBySlug(slug);
 });

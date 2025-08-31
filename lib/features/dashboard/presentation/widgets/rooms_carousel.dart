@@ -42,7 +42,7 @@ class RoomCard extends StatelessWidget {
           onTap: () {
             context.pushNamed(
               AppRoute.room.name,
-              extra: RoomNavArgs(roomId: item.id),
+              extra: RoomNavArgs(roomSlug: item.id),
             );
           },
           child: Stack(

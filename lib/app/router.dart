@@ -42,8 +42,8 @@ class RoomTopBarArgs {
 }
 
 class RoomNavArgs {
-  const RoomNavArgs({required this.roomId});
-  final String roomId;
+  const RoomNavArgs({required this.roomSlug});
+  final String roomSlug;
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -104,7 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             child: ProviderScope(
               overrides: [
                 screenModeProvider.overrideWithValue(ScreenMode.room),
-                currentRoomIdProvider.overrideWithValue(args.roomId),
+                currentRoomSlugProvider.overrideWithValue(args.roomSlug),
               ],
               child: const HomeScreen(),
             ),

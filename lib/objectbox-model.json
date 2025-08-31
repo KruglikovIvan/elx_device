@@ -1,0 +1,91 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:2149858817525486410",
+      "lastPropertyId": "5:5561902535378857902",
+      "name": "DeviceObx",
+      "properties": [
+        {
+          "id": "1:3908421292131758300",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:3266129238329107346",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "3:6149592692659938701",
+          "name": "icon",
+          "type": 9
+        },
+        {
+          "id": "4:6433908572632168231",
+          "name": "enabled",
+          "type": 1
+        },
+        {
+          "id": "5:5561902535378857902",
+          "name": "roomId",
+          "type": 11,
+          "flags": 520,
+          "indexId": "1:7185445886523658948",
+          "relationTarget": "RoomObx"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "2:6449570897154394686",
+      "lastPropertyId": "5:7881007985960797061",
+      "name": "RoomObx",
+      "properties": [
+        {
+          "id": "1:8079497791389159641",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1190042769707604901",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "3:6887550341826256291",
+          "name": "subtitle",
+          "type": 9
+        },
+        {
+          "id": "4:7852270170582898564",
+          "name": "image",
+          "type": 9
+        },
+        {
+          "id": "5:7881007985960797061",
+          "name": "slug",
+          "type": 9,
+          "flags": 2080,
+          "indexId": "2:909988314475417724"
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "2:6449570897154394686",
+  "lastIndexId": "2:909988314475417724",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

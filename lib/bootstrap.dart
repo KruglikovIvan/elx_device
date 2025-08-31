@@ -12,5 +12,5 @@ Future<void> bootstrap() async {
 
   FlutterNativeSplash.remove();
 
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(const ProviderScope(child: AppRoot()));
 }

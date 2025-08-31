@@ -41,46 +41,30 @@ final topBarConfigProvider = Provider<TopBarConfig>((ref) {
         showRoomsCarousel: true,
       );
     case ScreenMode.room: {
-      final roomId = ref.watch(currentRoomIdProvider);
-      final roomAsync = ref.watch(roomProvider(roomId));
+      final slug = ref.watch(currentRoomSlugProvider);
+      if (slug == null) {
+        return const TopBarConfig(
+          mode: ScreenMode.room,
+          showBack: true, showBell: false, showRoomsCarousel: false, isLoading: true,
+        );
+      }
+      final roomAsync = ref.watch(roomBySlugProvider(slug));
       return roomAsync.when(
-        data: (room) => TopBarConfig(
-          mode: ScreenMode.room,
-          roomTitle: room.title,
-          roomSubtitle: room.subtitle,
-          backgroundImage: room.image,
-          showBack: true,
-          showBell: false,
-          showRoomsCarousel: false,
-          isLoading: false,
-        ),
-        loading: () => const TopBarConfig(
-          mode: ScreenMode.room,
-          showBack: true,
-          showBell: false,
-          showRoomsCarousel: false,
-          isLoading: true,
-        ),
-        error: (_, __) => const TopBarConfig(
-          mode: ScreenMode.room,
-          showBack: true,
-          showBell: false,
-          showRoomsCarousel: false,
-          isLoading: false,
-        ),
+        data: (room) => room == null
+            ? const TopBarConfig(mode: ScreenMode.room, showBack: true, showBell: false, showRoomsCarousel: false)
+            : TopBarConfig(
+            mode: ScreenMode.room,
+            roomTitle: room.title,
+            roomSubtitle: room.subtitle,
+            backgroundImage: room.image,
+            showBack: true, showBell: false, showRoomsCarousel: false),
+        loading: () => const TopBarConfig(mode: ScreenMode.room, showBack: true, showBell: false, showRoomsCarousel: false, isLoading: true),
+        error: (_, __) => const TopBarConfig(mode: ScreenMode.room, showBack: true, showBell: false, showRoomsCarousel: false),
       );
     }
     case ScreenMode.security:
-      return const TopBarConfig(
-        mode: ScreenMode.security,
-        showBack: true,
-        showBell: false,
-        showRoomsCarousel: false,
-      );
+      return const TopBarConfig(mode: ScreenMode.security, showBack: true, showBell: false, showRoomsCarousel: false);
   }
 },
-  dependencies: [
-    screenModeProvider,
-    currentRoomIdProvider,
-  ]
+  dependencies: [screenModeProvider, currentRoomSlugProvider],
 );
