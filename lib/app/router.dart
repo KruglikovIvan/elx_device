@@ -11,6 +11,8 @@ import 'package:elx_device/features/auth/presentation/recover_password_screen.da
 import 'package:elx_device/features/auth/presentation/verify_code_screen.dart';
 import 'package:elx_device/features/auth/presentation/change_password_screen.dart';
 
+import '../features/dashboard/presentation/state/room_providers.dart';
+
 final authStateProvider = StateProvider<bool>((_) => true);
 
 enum AppRoute {
@@ -37,6 +39,11 @@ class RoomTopBarArgs {
   final String backgroundImage;
   final String title;
   final String subtitle;
+}
+
+class RoomNavArgs {
+  const RoomNavArgs({required this.roomId});
+  final String roomId;
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -92,22 +99,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoute.room.path,
         name: AppRoute.room.name,
         pageBuilder: (ctx, state) {
-          final args = state.extra as RoomTopBarArgs;
+          final args = state.extra as RoomNavArgs;
           return NoTransitionPage(
             child: ProviderScope(
               overrides: [
                 screenModeProvider.overrideWithValue(ScreenMode.room),
-                topBarConfigProvider.overrideWithValue(
-                  TopBarConfig(
-                    mode: ScreenMode.room,
-                    roomTitle: args.title,
-                    roomSubtitle: args.subtitle,
-                    backgroundImage: args.backgroundImage,
-                    showBack: true,
-                    showBell: false,
-                    showRoomsCarousel: false,
-                  ),
-                ),
+                currentRoomIdProvider.overrideWithValue(args.roomId),
               ],
               child: const HomeScreen(),
             ),

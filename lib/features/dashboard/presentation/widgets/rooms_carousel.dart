@@ -1,5 +1,4 @@
 import 'package:elx_device/app/router.dart';
-import 'package:elx_device/features/dashboard/presentation/demo_data/demo.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../models/room_card_item.dart';
@@ -43,13 +42,7 @@ class RoomCard extends StatelessWidget {
           onTap: () {
             context.pushNamed(
               AppRoute.room.name,
-              extra: RoomTopBarArgs(
-                backgroundImage: item.image,
-                title: item.title,
-                subtitle: item.subtitle,
-                // при желании можно сразу передать title/subtitle для топбара:
-                // title: item.title, subtitle: item.subtitle,
-              ),
+              extra: RoomNavArgs(roomId: item.id),
             );
           },
           child: Stack(

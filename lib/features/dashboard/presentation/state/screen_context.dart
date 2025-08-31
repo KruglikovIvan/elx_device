@@ -1,3 +1,4 @@
+import 'package:elx_device/features/dashboard/presentation/state/room_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum ScreenMode { root, room, security }
@@ -12,6 +13,7 @@ class TopBarConfig {
     this.showBack = false,
     this.showBell = true,
     this.showRoomsCarousel = true,
+    this.isLoading = false,
   });
 
   final ScreenMode mode;
@@ -22,10 +24,12 @@ class TopBarConfig {
   final bool showBack;
   final bool showBell;
   final bool showRoomsCarousel;
+  final bool isLoading;
 }
 
-final screenModeProvider      = Provider<ScreenMode>((_) => ScreenMode.root);
-final topBarConfigProvider    = Provider<TopBarConfig>((ref) {
+final screenModeProvider = Provider<ScreenMode>((_) => ScreenMode.root);
+
+final topBarConfigProvider = Provider<TopBarConfig>((ref) {
   final mode = ref.watch(screenModeProvider);
   switch (mode) {
     case ScreenMode.root:
@@ -36,9 +40,47 @@ final topBarConfigProvider    = Provider<TopBarConfig>((ref) {
         showBell: true,
         showRoomsCarousel: true,
       );
-    case ScreenMode.room:
-      throw StateError('Room TopBarConfig must be overridden in route scope');
+    case ScreenMode.room: {
+      final roomId = ref.watch(currentRoomIdProvider);
+      final roomAsync = ref.watch(roomProvider(roomId));
+      return roomAsync.when(
+        data: (room) => TopBarConfig(
+          mode: ScreenMode.room,
+          roomTitle: room.title,
+          roomSubtitle: room.subtitle,
+          backgroundImage: room.image,
+          showBack: true,
+          showBell: false,
+          showRoomsCarousel: false,
+          isLoading: false,
+        ),
+        loading: () => const TopBarConfig(
+          mode: ScreenMode.room,
+          showBack: true,
+          showBell: false,
+          showRoomsCarousel: false,
+          isLoading: true,
+        ),
+        error: (_, __) => const TopBarConfig(
+          mode: ScreenMode.room,
+          showBack: true,
+          showBell: false,
+          showRoomsCarousel: false,
+          isLoading: false,
+        ),
+      );
+    }
     case ScreenMode.security:
-      throw StateError('Security TopBarConfig must be overridden in route scope');
+      return const TopBarConfig(
+        mode: ScreenMode.security,
+        showBack: true,
+        showBell: false,
+        showRoomsCarousel: false,
+      );
   }
-});
+},
+  dependencies: [
+    screenModeProvider,
+    currentRoomIdProvider,
+  ]
+);

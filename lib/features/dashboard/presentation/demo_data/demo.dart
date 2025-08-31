@@ -1,13 +1,4 @@
 import '../models/device_item.dart';
-import '../models/room_card_item.dart';
-
-class DemoRooms {
-  static const demoRooms = [
-    RoomCardItem(title: 'Спальня', subtitle: '3 устройства', image: 'assets/images/rooms/bedroom.jpg'),
-    RoomCardItem(title: 'Ванная', subtitle: '3 устройства', image: 'assets/images/rooms/bathroom.jpg'),
-    RoomCardItem(title: 'Кухня', subtitle: '3 устройства', image: 'assets/images/rooms/kitchen.jpg'),
-  ];
-}
 
 class DemoDevices {
   static const demoDevices = [
