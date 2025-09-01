@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import '../data/debug_auth_providers.dart';
 import 'ui/auth_theme.dart';
 import 'widgets/auth_widgets.dart';
 
@@ -78,17 +79,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     setState(() => _submitted = true);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    //if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() => _submitting = true);
     try {
-      // TODO: авторизация
-      // await ref.read(signInUsecaseProvider)(emailCtrl.text.trim(), passCtrl.text);
-
-      ref.read(authStateProvider.notifier).state = true;
+      final ok = await ref.read(debugAuthRepoProvider).signIn(
+        login: emailCtrl.text.trim(),
+        password: passCtrl.text,
+      );
 
       if (!mounted) return;
-      context.goNamed(AppRoute.home.name);
+      if (ok) {
+        ref.read(authStateProvider.notifier).state = true;
+        context.goNamed(AppRoute.home.name);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Неверные логин или пароль')),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -126,7 +134,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   autofillHints: const [AutofillHints.username, AutofillHints.email],
                   decoration: authInputDecoration('Email'),
                   style: const TextStyle(color: AuthColors.textPrimary),
-                  validator: _emailValidator,
+                  //validator: _emailValidator,
                   onFieldSubmitted: (_) => _passFocus.requestFocus(),
                 ),
                 const SizedBox(height: 16),
@@ -137,7 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   enabled: !_submitting,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _submit(),
-                  validator: _passValidator,
+                  //validator: _passValidator,
                 ),
               ],
             ),
@@ -147,7 +155,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 24),
 
         FilledButton(
-          onPressed: (!_submitting && _validNow) ? _submit : null,
+          onPressed: _submit,//(!_submitting && _validNow) ? _submit : null,
           style: authPrimaryButtonStyle(),
           child: _submitting
               ? const SizedBox(
