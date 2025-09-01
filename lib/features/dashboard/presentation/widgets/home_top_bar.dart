@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import '../state/metrics_providers.dart';
+import '../state/room_providers.dart';
 import '../ui/home_theme.dart';
 
 class HomeTopBar extends ConsumerWidget {
@@ -22,6 +24,19 @@ class HomeTopBar extends ConsumerWidget {
 
     final deviceRepo = ref.read(devicesRepoProvider);
     final deviceId = ref.read(currentDeviceIdProvider);
+
+    AsyncValue<RoomMetrics>? metricsAsync;
+    switch (cfg.mode) {
+      case ScreenMode.room:
+        final roomId = ref.watch(currentRoomIdProvider);
+        metricsAsync = ref.watch(roomMetricsProvider(roomId));
+        break;
+      case ScreenMode.root:
+        metricsAsync = ref.watch(homeMetricsProvider);
+        break;
+      default:
+        metricsAsync = null;
+    }
 
     return ClipRRect(
       borderRadius: const BorderRadius.only(
@@ -167,14 +182,43 @@ class HomeTopBar extends ConsumerWidget {
                             ],
                           ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _MetricChip(item: MetricItem(icon: 'assets/icons/temperature_icon.svg', label: 'Температура', value: '24°C')),
-                      const SizedBox(width: 18),
-                      _MetricChip(item: MetricItem(icon: 'assets/icons/humidity_icon.svg', label: 'Влажность', value: '30%')),
-                    ],
-                  )
+                  if (metricsAsync != null)
+                    metricsAsync.when(
+                      data: (m) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _MetricChip(item: MetricItem(
+                            icon: 'assets/icons/temperature_icon.svg',
+                            label: 'Температура',
+                            value: (m.tempC != null) ? '${m.tempC}°C' : '—',
+                          )),
+                          const SizedBox(width: 18),
+                          _MetricChip(item: MetricItem(
+                            icon: 'assets/icons/humidity_icon.svg',
+                            label: 'Влажность',
+                            value: (m.humidity != null) ? '${m.humidity}%' : '—',
+                          )),
+                        ],
+                      ),
+                      loading: () => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          _MetricChip(item: MetricItem(icon: 'assets/icons/temperature_icon.svg', label: 'Температура', value: '...')),
+                          SizedBox(width: 18),
+                          _MetricChip(item: MetricItem(icon: 'assets/icons/humidity_icon.svg',   label: 'Влажность',   value: '...')),
+                        ],
+                      ),
+                      error: (_, __) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          _MetricChip(item: MetricItem(icon: 'assets/icons/temperature_icon.svg', label: 'Температура', value: '—')),
+                          SizedBox(width: 18),
+                          _MetricChip(item: MetricItem(icon: 'assets/icons/humidity_icon.svg',   label: 'Влажность',   value: '—')),
+                        ],
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
                 ],
               ),
           ],

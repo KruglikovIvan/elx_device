@@ -82,7 +82,7 @@
     },
     {
       "id": "2:6449570897154394686",
-      "lastPropertyId": "5:7881007985960797061",
+      "lastPropertyId": "7:4626305340385373443",
       "name": "RoomObx",
       "properties": [
         {
@@ -105,6 +105,16 @@
           "id": "4:7852270170582898564",
           "name": "image",
           "type": 9
+        },
+        {
+          "id": "6:488281316416857474",
+          "name": "temperatureC",
+          "type": 6
+        },
+        {
+          "id": "7:4626305340385373443",
+          "name": "humidityPct",
+          "type": 6
         }
       ],
       "relations": []

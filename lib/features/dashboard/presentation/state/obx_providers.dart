@@ -16,9 +16,12 @@ final devicesBoxProvider = Provider<Box<DeviceObx>>((ref) => ref.watch(objectBox
 final seedProvider = FutureProvider<void>((ref) async {
   final obx = await ref.watch(objectBoxProvider.future);
   if (obx.rooms.isEmpty()) {
-    final bedroom  = RoomObx(title: 'Спальня', subtitle: '3 устройства', image: 'assets/images/rooms/bedroom.jpg');
-    final bathroom = RoomObx(title: 'Ванная', subtitle: '3 устройстваа', image: 'assets/images/rooms/bathroom.jpg');
-    final kitchen  = RoomObx(title: 'Кухня', subtitle: '3 устройства', image: 'assets/images/rooms/kitchen.jpg');
+    final bedroom  = RoomObx(title: 'Спальня', subtitle: '3 устройства', image: 'assets/images/rooms/bedroom.jpg',
+      temperatureC: 24, humidityPct: 30);
+    final bathroom = RoomObx(title: 'Ванная', subtitle: '3 устройстваа', image: 'assets/images/rooms/bathroom.jpg',
+      temperatureC: 25, humidityPct: 40);
+    final kitchen  = RoomObx(title: 'Кухня', subtitle: '3 устройства', image: 'assets/images/rooms/kitchen.jpg',
+      temperatureC: 23, humidityPct: 35);
 
     obx.rooms.putMany([bedroom, bathroom, kitchen]);
 

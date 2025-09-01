@@ -8,6 +8,8 @@ class RoomObx {
     required this.title,
     required this.subtitle,
     required this.image,
+    this.temperatureC,
+    this.humidityPct,
   });
 
   @Id()
@@ -16,6 +18,9 @@ class RoomObx {
   String title;
   String subtitle;
   String image;
+
+  int? temperatureC;
+  int? humidityPct;
 
   @Backlink('room')
   final devices = ToMany<DeviceObx>();

@@ -113,7 +113,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(2, 6449570897154394686),
     name: 'RoomObx',
-    lastPropertyId: const obx_int.IdUid(5, 7881007985960797061),
+    lastPropertyId: const obx_int.IdUid(7, 4626305340385373443),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -138,6 +138,18 @@ final _entities = <obx_int.ModelEntity>[
         id: const obx_int.IdUid(4, 7852270170582898564),
         name: 'image',
         type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(6, 488281316416857474),
+        name: 'temperatureC',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(7, 4626305340385373443),
+        name: 'humidityPct',
+        type: 6,
         flags: 0,
       ),
     ],
@@ -334,11 +346,13 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final titleOffset = fbb.writeString(object.title);
         final subtitleOffset = fbb.writeString(object.subtitle);
         final imageOffset = fbb.writeString(object.image);
-        fbb.startTable(6);
+        fbb.startTable(8);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, titleOffset);
         fbb.addOffset(2, subtitleOffset);
         fbb.addOffset(3, imageOffset);
+        fbb.addInt64(5, object.temperatureC);
+        fbb.addInt64(6, object.humidityPct);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -360,11 +374,23 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final imageParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 10, '');
+        final temperatureCParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          14,
+        );
+        final humidityPctParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          16,
+        );
         final object = RoomObx(
           id: idParam,
           title: titleParam,
           subtitle: subtitleParam,
           image: imageParam,
+          temperatureC: temperatureCParam,
+          humidityPct: humidityPctParam,
         );
         obx_int.InternalToManyAccess.setRelInfo<RoomObx>(
           object.devices,
@@ -471,6 +497,16 @@ class RoomObx_ {
   /// See [RoomObx.image].
   static final image = obx.QueryStringProperty<RoomObx>(
     _entities[1].properties[3],
+  );
+
+  /// See [RoomObx.temperatureC].
+  static final temperatureC = obx.QueryIntegerProperty<RoomObx>(
+    _entities[1].properties[4],
+  );
+
+  /// See [RoomObx.humidityPct].
+  static final humidityPct = obx.QueryIntegerProperty<RoomObx>(
+    _entities[1].properties[5],
   );
 
   /// see [RoomObx.devices]
