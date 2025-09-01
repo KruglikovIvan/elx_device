@@ -1,3 +1,4 @@
+import 'package:elx_device/features/auth/presentation/providers/auth_bootstrap.dart';
 import 'package:elx_device/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:elx_device/features/dashboard/presentation/state/screen_context.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +59,7 @@ class DeviceNavArgs {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final bootstrap = ref.watch(authBootstrapProvider);
   ref.watch(authStateProvider);
 
   return GoRouter(
@@ -141,17 +143,30 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
 
     redirect: (ctx, state) {
-      final authed = ref.read(authStateProvider);
-      final loggingIn = state.matchedLocation == AppRoute.login.path ||
-                        state.matchedLocation == AppRoute.signup.path ||
-                        state.matchedLocation == AppRoute.recoverPassword.path;
+      if (bootstrap.isLoading) return null;
+      final b = bootstrap.value!;
+      final location = state.matchedLocation;
 
-      if (!authed && state.matchedLocation == AppRoute.home.path) {
-        if (state.matchedLocation == AppRoute.login.path) return null;
-        return AppRoute.login.path;
+      final isOnboarding = location == AppRoute.onboarding.path;
+      final isLoginFlow = location == AppRoute.login.path ||
+                          location == AppRoute.signup.path ||
+                          location == AppRoute.recoverPassword.path ||
+                          location == AppRoute.verifyCode.path ||
+                          location == AppRoute.changePassword.path;
+
+      if (!b.onboardingSeen && !isOnboarding) {
+        return AppRoute.onboarding.path;
       }
 
-      if (authed && (loggingIn || state.matchedLocation == AppRoute.onboarding.path)) {
+      if (b.onboardingSeen && isOnboarding) {
+        return b.authed ? AppRoute.home.path : AppRoute.login.path;
+      }
+
+      final authed = ref.read(authStateProvider);
+      if (!authed && location == AppRoute.home.path) {
+        return AppRoute.login.path;
+      }
+      if (authed && isLoginFlow) {
         return AppRoute.home.path;
       }
 

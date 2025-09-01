@@ -46,6 +46,7 @@ dependencies:
   path: ^1.9.1
   mqtt_client: ^10.11.0
   flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:

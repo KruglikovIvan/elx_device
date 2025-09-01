@@ -1,3 +1,4 @@
+import 'package:elx_device/app/router.dart';
 import 'package:elx_device/features/auth/data/debug_auth_providers.dart';
 import 'package:elx_device/features/auth/data/prod_auth_providers.dart';
 import 'package:elx_device/features/auth/data/session_manager.dart';
@@ -39,3 +40,16 @@ class _SignInUsecase {
     return r;
   }
 }
+
+final authTokenProvider = FutureProvider<String?>((ref) async {
+  final session = ref.read(sessionManagerProvider);
+  return session.getToken();
+});
+
+final signOutUsecaseProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    final session = ref.read(sessionManagerProvider);
+    await session.clear();
+    ref.read(authStateProvider.notifier).state = false;
+  };
+});

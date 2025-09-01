@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:elx_device/features/auth/domain/auth_repository.dart';
 import 'package:elx_device/features/auth/domain/auth_result.dart';
@@ -38,7 +39,9 @@ class DebugAuthRepository implements AuthRepository {
       return AuthResult(ok: false, message: 'Неверные логин или пароль');
     }
 
-    return const AuthResult(ok: true);
+    final token = base64Url.encode(utf8.encode('$login:$password')) as String?;
+
+    return AuthResult(ok: true, token: token);
   }
 
   @override

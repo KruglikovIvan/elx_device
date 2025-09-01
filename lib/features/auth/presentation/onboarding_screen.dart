@@ -1,15 +1,18 @@
+import 'package:elx_device/features/auth/presentation/providers/auth_bootstrap.dart';
+import 'package:elx_device/features/auth/presentation/providers/onboarding_prefs.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'ui/auth_theme.dart';
 import 'widgets/auth_widgets.dart';
 import 'package:elx_device/app/router.dart';
 
-class OnboardingScreen extends StatelessWidget {
+class OnboardingScreen extends ConsumerWidget {
   const OnboardingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final screenW = MediaQuery.sizeOf(context).width;
 
     return AuthScaffold(
@@ -46,7 +49,13 @@ class OnboardingScreen extends StatelessWidget {
         ),
         const Spacer(),
         FilledButton(
-          onPressed: () {
+          onPressed: () async {
+            await ref.read(markOnboardingSeenProvider)();
+
+            ref.invalidate(onboardingSeenProvider);
+            ref.invalidate(authBootstrapProvider);
+
+            if (!context.mounted) return;
             context.goNamed(AppRoute.login.name);
           },
           style: authPrimaryButtonStyle(),

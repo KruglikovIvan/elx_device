@@ -55,9 +55,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool get _emailValid =>
       RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(emailCtrl.text.trim());
 
+  bool get _loginValid => emailCtrl.text.trim().isNotEmpty;
+
   bool get _validNow {
     final passOk = passCtrl.text.isNotEmpty;
-    return _emailValid && passOk;
+    final mode = ref.read(authModeProvider);
+    final idOk = (mode == AuthMode.email) ? _emailValid : _loginValid;
+    return idOk && passOk;
   }
 
   bool _shouldShowError({required bool hasFocus, required String text}) {
