@@ -6,8 +6,8 @@ class DebugCredentialsStore {
 
   final FlutterSecureStorage _storage;
 
-  static const _kLogin = 'debug_login';
-  static const _kPassword = 'debug_password';
+  static const _kLogin = 'mqtt_username';
+  static const _kPassword = 'mqtt_password';
 
   Future<void> save({required String login, required String password}) async {
     if (!kDebugMode) return;

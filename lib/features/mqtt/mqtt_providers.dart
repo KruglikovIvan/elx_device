@@ -1,32 +1,57 @@
+import 'package:elx_device/core/config/build_env.dart';
+import 'package:elx_device/core/security/secure_credentials_store.dart';
+import 'package:elx_device/features/auth/presentation/providers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/mqtt/mqtt_service.dart';
-import '../dashboard/data/models/device_obx.dart';
 import 'mqtt_repo.dart';
 
-final mqttNamespaceProvider = Provider<String>((_) => 'ELX000320');
+final mqttNamespaceProvider = Provider<String>((_) => BuildEnv.mqttNamespace);
 
-final mqttServiceProvider = Provider<MqttService>((ref) {
+final secureStoreProvider = Provider<SecureCredentialsStore>((_) => SecureCredentialsStore());
+
+final mqttClientIdProvider = FutureProvider<String>((ref) async {
+  final store = ref.read(secureStoreProvider);
+  return store.getOrCreateStableClientId(prefix: 'elx_mobile_');
+});
+
+final mqttCredentialsProvider = FutureProvider<MqttCredentials>((ref) async {
+  final store = ref.read(secureStoreProvider);
+  for (var i = 0; i < 15; i++) {
+    final creds = await store.read();
+    if (creds != null) return creds;
+    await Future.delayed(const Duration(milliseconds: 200));
+  }
+  throw StateError('MQTT credentials not configured');
+});
+
+final mqttServiceProvider = FutureProvider<MqttService>((ref) async {
+  final authed = ref.watch(isAuthedProvider);
+  if (!authed) {
+    await ref.watch(authTokenProvider.future);
+  }
+
+  final clientId = await ref.watch(mqttClientIdProvider.future);
+  final creds = await ref.watch(mqttCredentialsProvider.future);
+  final ns = ref.read(mqttNamespaceProvider);
+
   final svc = MqttService(
-    'reg.mymqtt.ru',
-    port: 8883,
-    clientId: 'elx_mobile_${DateTime.now().millisecondsSinceEpoch}',
-    username: 'ELX000320',
-    password: '46F2sjh7jxf74f',
-    secure: true,
+    BuildEnv.mqttHost,
+    port: BuildEnv.mqttPort,
+    clientId: clientId,
+    namespace: ns,
+    username: creds.username,
+    password: creds.password,
+    secure: BuildEnv.mqttSecure,
   );
-  ref.onDispose(svc.disconnect);
+  ref.onDispose(() => svc.disconnect());
   return svc;
 });
 
-final mqttRepoProvider = Provider<MqttRepo>((ref) {
-  final svc = ref.read(mqttServiceProvider);
-  final ns  = ref.read(mqttNamespaceProvider);
+final mqttRepoProvider = FutureProvider<MqttRepo>((ref) async {
+  final svc = await ref.watch(mqttServiceProvider.future);
+  final ns = ref.read(mqttNamespaceProvider);
   final repo = MqttRepo(svc, ns);
-  repo.start();
+  await repo.start();
   ref.onDispose(repo.dispose);
   return repo;
-});
-
-final dashboardDevicesProvider = StreamProvider<List<DeviceObx>>((ref) {
-  return ref.read(mqttRepoProvider).devices;
 });

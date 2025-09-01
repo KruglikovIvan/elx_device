@@ -1,9 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
-
+import 'package:elx_device/features/mqtt/mqtt_topics.dart';
 import 'package:flutter/material.dart';
-import 'package:mqtt_client/mqtt_client.dart';
-
 import '../../core/network/mqtt/mqtt_service.dart';
 import '../dashboard/data/models/device_obx.dart';
 
@@ -25,9 +22,8 @@ class MqttRepo {
       debugPrint('[MQTT][repo] not connected, will not subscribe now');
       return;
     }
-    // На время дебага можно и на '#' — посмотреть, что течёт
-    await _svc.subscribe('$_ns/v1/client/controllers');
-    await _svc.subscribe('$_ns/v1/client/widgets');
+    await _svc.subscribe(MqttTopics.cfgControllers(_ns));
+    await _svc.subscribe(MqttTopics.widgets(_ns));
 
     _sub = _svc.updates.listen(_onUpdate, onError: (e, st) {
       debugPrint('[MQTT][repo] stream error: $e\n$st');

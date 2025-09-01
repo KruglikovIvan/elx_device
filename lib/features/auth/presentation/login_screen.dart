@@ -1,6 +1,9 @@
 import 'package:elx_device/app/router.dart';
+import 'package:elx_device/features/auth/presentation/providers/auth_bootstrap.dart';
 import 'package:elx_device/features/auth/presentation/providers/auth_mode_provider.dart';
 import 'package:elx_device/features/auth/presentation/providers/auth_providers.dart';
+import 'package:elx_device/features/auth/presentation/providers/auth_state.dart';
+import 'package:elx_device/features/mqtt/mqtt_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,7 +102,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       if (result.ok) {
         ref.read(authStateProvider.notifier).state = true;
-        context.goNamed(AppRoute.home.name);
+        await ref.read(sessionManagerProvider).saveAuth(authed: true, token: result.token);
+
+        ref.invalidate(authBootstrapProvider);
+        ref.invalidate(mqttCredentialsProvider);
+        ref.invalidate(mqttServiceProvider);
+        ref.invalidate(mqttRepoProvider);
+
+        if (context.mounted) context.goNamed(AppRoute.home.name);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(result.message ?? 'Не удалось войти')),

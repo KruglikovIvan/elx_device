@@ -1,4 +1,6 @@
 import 'package:elx_device/features/auth/presentation/providers/auth_bootstrap.dart';
+import 'package:elx_device/features/auth/presentation/providers/auth_providers.dart';
+import 'package:elx_device/features/auth/presentation/providers/auth_state.dart';
 import 'package:elx_device/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:elx_device/features/dashboard/presentation/state/screen_context.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +17,6 @@ import 'package:elx_device/features/auth/presentation/change_password_screen.dar
 import '../features/dashboard/presentation/screens/device_screen.dart';
 import '../features/dashboard/presentation/state/devices_providers.dart';
 import '../features/dashboard/presentation/state/room_providers.dart';
-
-final authStateProvider = StateProvider<bool>((_) => false);
 
 enum AppRoute {
   onboarding('/onboarding'),
@@ -59,13 +59,15 @@ class DeviceNavArgs {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final bootstrap = ref.watch(authBootstrapProvider);
-  ref.watch(authStateProvider);
+  final bootstrapAsync = ref.watch(authBootstrapProvider);
+  final authListenable = ref.watch(authListenableProvider);
+  final authedMem = ref.watch(authStateProvider);
 
   return GoRouter(
     initialLocation: AppRoute.onboarding.path,
     restorationScopeId: 'app_router',
     debugLogDiagnostics: false,
+    refreshListenable: authListenable,
 
     routes: [
       GoRoute(
@@ -143,10 +145,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
 
     redirect: (ctx, state) {
-      if (bootstrap.isLoading) return null;
-      final b = bootstrap.value!;
-      final location = state.matchedLocation;
+      if (bootstrapAsync.isLoading || !bootstrapAsync.hasValue) return null;
+      final b = bootstrapAsync.value!;
+      final effectiveAuthed = b.authed || authedMem;
 
+      final location = state.matchedLocation;
       final isOnboarding = location == AppRoute.onboarding.path;
       final isLoginFlow = location == AppRoute.login.path ||
                           location == AppRoute.signup.path ||
@@ -154,22 +157,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                           location == AppRoute.verifyCode.path ||
                           location == AppRoute.changePassword.path;
 
-      if (!b.onboardingSeen && !isOnboarding) {
-        return AppRoute.onboarding.path;
-      }
-
-      if (b.onboardingSeen && isOnboarding) {
-        return b.authed ? AppRoute.home.path : AppRoute.login.path;
-      }
-
-      final authed = b.authed;
-
-      if (!authed && location == AppRoute.home.path) {
-        return AppRoute.login.path;
-      }
-      if (authed && isLoginFlow) {
-        return AppRoute.home.path;
-      }
+      if (!b.onboardingSeen && !isOnboarding) return AppRoute.onboarding.path;
+      if (b.onboardingSeen && isOnboarding) return effectiveAuthed ? AppRoute.home.path : AppRoute.login.path;
+      if (!effectiveAuthed && location == AppRoute.home.path) return AppRoute.login.path;
+      if (effectiveAuthed && isLoginFlow) return AppRoute.home.path;
 
       return null;
     },

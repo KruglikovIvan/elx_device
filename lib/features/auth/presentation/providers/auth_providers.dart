@@ -1,4 +1,3 @@
-import 'package:elx_device/app/router.dart';
 import 'package:elx_device/features/auth/data/debug_auth_providers.dart';
 import 'package:elx_device/features/auth/data/debug_credentials_providers.dart';
 import 'package:elx_device/features/auth/data/debug_credentials_store.dart';
@@ -10,6 +9,7 @@ import 'package:elx_device/features/auth/presentation/providers/auth_mode_provid
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'auth_state.dart';
 
 final sessionManagerProvider = Provider<SessionManager>((_) {
   const storage = FlutterSecureStorage();
@@ -58,10 +58,24 @@ final authTokenProvider = FutureProvider<String?>((ref) async {
   return session.getToken();
 });
 
+final isAuthedProvider = Provider<bool>((ref) {
+  final tokenAsync = ref.watch(authTokenProvider);
+  return tokenAsync.maybeWhen(data: (t) => t != null && t.isNotEmpty, orElse: () => false);
+});
+
 final signOutUsecaseProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     await ref.read(sessionManagerProvider).clear();
     if (kDebugMode) await ref.read(debugCredentialsStoreProvider).clear();
     ref.read(authStateProvider.notifier).state = false;
   };
+});
+
+final authListenableProvider = Provider<Listenable>((ref) {
+  final notifier = ValueNotifier(ref.watch(authStateProvider));
+  ref.listen<bool>(authStateProvider, (_, next) {
+    notifier.value = next;
+  });
+  ref.onDispose(notifier.dispose);
+  return notifier;
 });
