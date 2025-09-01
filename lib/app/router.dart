@@ -15,7 +15,7 @@ import '../features/dashboard/presentation/screens/device_screen.dart';
 import '../features/dashboard/presentation/state/devices_providers.dart';
 import '../features/dashboard/presentation/state/room_providers.dart';
 
-final authStateProvider = StateProvider<bool>((_) => true);
+final authStateProvider = StateProvider<bool>((_) => false);
 
 enum AppRoute {
   onboarding('/onboarding'),
