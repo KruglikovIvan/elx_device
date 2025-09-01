@@ -1,10 +1,13 @@
 import 'package:elx_device/app/router.dart';
 import 'package:elx_device/features/auth/data/debug_auth_providers.dart';
+import 'package:elx_device/features/auth/data/debug_credentials_providers.dart';
+import 'package:elx_device/features/auth/data/debug_credentials_store.dart';
 import 'package:elx_device/features/auth/data/prod_auth_providers.dart';
 import 'package:elx_device/features/auth/data/session_manager.dart';
 import 'package:elx_device/features/auth/domain/auth_repository.dart';
 import 'package:elx_device/features/auth/domain/auth_result.dart';
 import 'package:elx_device/features/auth/presentation/providers/auth_mode_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -20,13 +23,15 @@ final signInUsecaseProvider = Provider<_SignInUsecase>((ref) {
     AuthMode.login => ref.watch(debugAuthRepoProvider),
   };
   final session = ref.watch(sessionManagerProvider);
-  return _SignInUsecase(repo, session);
+  final debugCreds = ref.watch(debugCredentialsStoreProvider);
+  return _SignInUsecase(repo, session, debugCreds);
 });
 
 class _SignInUsecase {
-  _SignInUsecase(this._repo, this._session);
+  _SignInUsecase(this._repo, this._session, this._debugCreds);
   final AuthRepository _repo;
   final SessionManager _session;
+  final DebugCredentialsStore _debugCreds;
 
   Future<AuthResult> byEmail({required String email, required String password}) async {
     final r = await _repo.signInWithEmail(email: email, password: password);
@@ -36,7 +41,14 @@ class _SignInUsecase {
 
   Future<AuthResult> byLogin({required String login, required String password}) async {
     final r = await _repo.signInWithLogin(login: login, password: password);
-    if (r.ok) await _session.saveAuth(authed: true, token: r.token);
+    if (r.ok) {
+      await _session.saveAuth(authed: true, token: r.token);
+      if (kDebugMode) {
+        await _debugCreds.save(login: login, password: password);
+      } else {
+        await _debugCreds.clear();
+      }
+    }
     return r;
   }
 }
@@ -48,8 +60,8 @@ final authTokenProvider = FutureProvider<String?>((ref) async {
 
 final signOutUsecaseProvider = Provider<Future<void> Function()>((ref) {
   return () async {
-    final session = ref.read(sessionManagerProvider);
-    await session.clear();
+    await ref.read(sessionManagerProvider).clear();
+    if (kDebugMode) await ref.read(debugCredentialsStoreProvider).clear();
     ref.read(authStateProvider.notifier).state = false;
   };
 });

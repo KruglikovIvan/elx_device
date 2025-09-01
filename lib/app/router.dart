@@ -162,7 +162,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         return b.authed ? AppRoute.home.path : AppRoute.login.path;
       }
 
-      final authed = ref.read(authStateProvider);
+      final authed = b.authed;
+
       if (!authed && location == AppRoute.home.path) {
         return AppRoute.login.path;
       }

@@ -39,7 +39,7 @@ class DebugAuthRepository implements AuthRepository {
       return AuthResult(ok: false, message: 'Неверные логин или пароль');
     }
 
-    final token = base64Url.encode(utf8.encode('$login:$password')) as String?;
+    final token = base64Url.encode(utf8.encode('$login:$password'));
 
     return AuthResult(ok: true, token: token);
   }
