@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:objectbox/objectbox.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import '../../../../objectbox.g.dart';
 import '../../data/models/room_obx.dart';
+import '../models/device_obx.dart';
 
 class AppObjectBox {
   late final Store store;

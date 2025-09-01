@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:2149858817525486410",
-      "lastPropertyId": "6:8241801283880827036",
+      "lastPropertyId": "13:970614067835425878",
       "name": "DeviceObx",
       "properties": [
         {
@@ -41,6 +41,36 @@
           "id": "6:8241801283880827036",
           "name": "type",
           "type": 9
+        },
+        {
+          "id": "8:7621947271259316413",
+          "name": "tempSetpoint",
+          "type": 6
+        },
+        {
+          "id": "9:5184472815718486847",
+          "name": "mode",
+          "type": 6
+        },
+        {
+          "id": "10:8363890129452199642",
+          "name": "brightness",
+          "type": 6
+        },
+        {
+          "id": "11:2467240715149831878",
+          "name": "hue",
+          "type": 8
+        },
+        {
+          "id": "12:6021417497107403404",
+          "name": "sat",
+          "type": 8
+        },
+        {
+          "id": "13:970614067835425878",
+          "name": "val",
+          "type": 8
         }
       ],
       "relations": []
@@ -70,27 +100,26 @@
           "id": "4:7852270170582898564",
           "name": "image",
           "type": 9
-        },
-        {
-          "id": "5:7881007985960797061",
-          "name": "slug",
-          "type": 9,
-          "flags": 2080,
-          "indexId": "2:909988314475417724"
         }
       ],
       "relations": []
     }
   ],
   "lastEntityId": "2:6449570897154394686",
-  "lastIndexId": "2:909988314475417724",
+  "lastIndexId": "3:3439483460714460448",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
   "modelVersionParserMinimum": 5,
   "retiredEntityUids": [],
-  "retiredIndexUids": [],
-  "retiredPropertyUids": [],
+  "retiredIndexUids": [
+    3439483460714460448,
+    909988314475417724
+  ],
+  "retiredPropertyUids": [
+    2115870041868171310,
+    7881007985960797061
+  ],
   "retiredRelationUids": [],
   "version": 1
 }

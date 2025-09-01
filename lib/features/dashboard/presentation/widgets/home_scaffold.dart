@@ -13,12 +13,11 @@ class HomeScaffold extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cfg = ref.watch(topBarConfigProvider);
-
     final overlay = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
       statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: HomeColors.navBg,
+      systemNavigationBarColor: (cfg.mode == ScreenMode.device) ? HomeColors.bg : HomeColors.navBg,
       systemNavigationBarIconBrightness: Brightness.light,
     );
 
@@ -26,7 +25,7 @@ class HomeScaffold extends ConsumerWidget {
       value: overlay,
       child: Scaffold(
         backgroundColor: HomeColors.bg,
-        bottomNavigationBar: const HomeBottomBar(currentIndex: 0),
+        bottomNavigationBar: (cfg.mode == ScreenMode.device) ? null : const HomeBottomBar(currentIndex: 0),
         body: SafeArea(
           top: false,
           bottom: true,

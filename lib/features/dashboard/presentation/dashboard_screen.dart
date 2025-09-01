@@ -1,4 +1,3 @@
-import 'package:elx_device/features/dashboard/presentation/demo_data/demo.dart';
 import 'package:elx_device/features/dashboard/presentation/state/devices_providers.dart';
 import 'package:elx_device/features/dashboard/presentation/state/room_providers.dart';
 import 'package:elx_device/features/dashboard/presentation/state/screen_context.dart';
@@ -16,7 +15,7 @@ class HomeScreen extends ConsumerWidget {
     final cfg = ref.watch(topBarConfigProvider);
 
     final devicesAsync = (cfg.mode == ScreenMode.room)
-        ? ref.watch(devicesByRoomSlugProvider(ref.watch(currentRoomSlugProvider)!))
+        ? ref.watch(devicesByRoomIdProvider(ref.watch(currentRoomIdProvider)!))
         : ref.watch(devicesAllProvider);
 
     return HomeScaffold(
@@ -26,7 +25,7 @@ class HomeScreen extends ConsumerWidget {
             SliverToBoxAdapter(child: const SizedBox(height: 24)),
             if (cfg.showRoomsCarousel) SliverToBoxAdapter(child: RoomsCarousel()),
             if (cfg.showRoomsCarousel) const SliverToBoxAdapter(child: SizedBox(height: 16)),
-            ...DevicesGridSection.sliversFrom(devicesAsync),
+            if (cfg.mode != ScreenMode.device) ...DevicesGridSection.sliversFrom(devicesAsync),
           ],
         ),
       ),

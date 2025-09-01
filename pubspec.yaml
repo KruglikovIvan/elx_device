@@ -92,6 +92,7 @@ flutter:
     - assets/icons/smart_tv_icon.svg
     - assets/icons/air_conditioner_icon.svg
     - assets/icons/arrow_back_icon.svg
+    - assets/icons/config_icon.svg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

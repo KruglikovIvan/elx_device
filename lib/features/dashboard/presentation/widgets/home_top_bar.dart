@@ -1,5 +1,7 @@
 import 'package:elx_device/app/router.dart';
 import 'package:elx_device/features/dashboard/presentation/models/metric_item.dart';
+import 'package:elx_device/features/dashboard/presentation/state/devices_providers.dart';
+import 'package:elx_device/features/dashboard/presentation/state/obx_providers.dart';
 import 'package:elx_device/features/dashboard/presentation/state/screen_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,9 @@ class HomeTopBar extends ConsumerWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     final vPadTop = topInset + HomeDims.vPad;
     final minH = topInset + (hasImage ? HomeDims.topBarWithImageH : HomeDims.topBarH);
+
+    final deviceRepo = ref.read(devicesRepoProvider);
+    final deviceId = ref.read(currentDeviceIdProvider);
 
     return ClipRRect(
       borderRadius: const BorderRadius.only(
@@ -74,56 +79,112 @@ class HomeTopBar extends ConsumerWidget {
                     onTap: () {/* notifications */},
                   ),
                 const SizedBox(width: 8),
-                _IconButtonRound(
-                  icon: SvgPicture.asset(
-                    'assets/icons/filters_icon.svg',
-                    colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                if (cfg.showFilters)
+                  _IconButtonRound(
+                    icon: SvgPicture.asset(
+                      'assets/icons/filters_icon.svg',
+                      colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                    ),
+                    onTap: () {/* quick settings */},
                   ),
-                  onTap: () {/* quick settings */},
-                ),
+                if (cfg.showConfig)
+                  _IconButtonRound(
+                    icon: SvgPicture.asset(
+                      'assets/icons/config_icon.svg',
+                      colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                    ),
+                    onTap: () {/* quick settings */},
+                  ),
               ],
             ),
 
             const SizedBox(height: 10),
             if (cfg.mode == ScreenMode.room) const SizedBox(height: 14),
 
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: (cfg.mode == ScreenMode.root && cfg.userName != null)
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('Доброе утро,',
-                                style: TextStyle(color: HomeColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w400)),
-                            Text(cfg.userName!,
-                                style: const TextStyle(color: HomeColors.textPrimary, fontSize: 28, fontWeight: FontWeight.w600)),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (cfg.roomTitle != null)
-                              Text(cfg.roomTitle!, style: const TextStyle(color: HomeColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600)),
-                            if (cfg.roomSubtitle != null)
-                              Text(cfg.roomSubtitle!,
-                                  style: TextStyle(color: HomeColors.textPrimary.withValues(alpha: .8), fontSize: 12, fontWeight: FontWeight.w400)),
-                          ],
-                        ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _MetricChip(item: MetricItem(icon: 'assets/icons/temperature_icon.svg', label: 'Температура', value: '24°C')),
-                    const SizedBox(width: 18),
-                    _MetricChip(item: MetricItem(icon: 'assets/icons/humidity_icon.svg', label: 'Влажность', value: '30%')),
-                  ],
-                )
-              ],
-            ),
+            if (cfg.mode == ScreenMode.device)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (cfg.deviceTitle != null)
+                          Text(cfg.deviceTitle!, style: const TextStyle(color: HomeColors.textPrimary, fontSize: 28, fontWeight: FontWeight.w600)),
+                        if (cfg.deviceSubtitle != null)
+                          Text(cfg.deviceSubtitle!,
+                              style: TextStyle(color: HomeColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w400)),
+                      ],
+                    ),
+                  ),
+                  Transform.scale(
+                    scale: .95,
+                    child: Switch.adaptive(
+                      value: cfg.deviceEnabled ?? false,
+                      activeThumbColor: HomeColors.brand,
+                      activeTrackColor: HomeColors.activeTrackColor,
+                      inactiveThumbColor: HomeColors.inactiveThumbColor,
+                      inactiveTrackColor: HomeColors.inactiveTrackColor,
+                      trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          return Colors.transparent;
+                        }
+                        return Colors.transparent;
+                      }),
+                      onChanged: (v) {
+                        if (deviceId != null) deviceRepo.toggle(deviceId, v);
+                      },
+                      thumbIcon: WidgetStateProperty.resolveWith((states) {
+                        final selected = states.contains(WidgetState.selected);
+                        return Icon(
+                          Icons.circle,
+                          size: 20,
+                          color: selected ? HomeColors.brand : HomeColors.inactiveThumbColor,
+                        );
+                      }),
+                    ),
+                  )
+                ],
+              )
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: (cfg.mode == ScreenMode.root && cfg.userName != null)
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text('Доброе утро,',
+                                  style: TextStyle(color: HomeColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w400)),
+                              Text(cfg.userName!,
+                                  style: const TextStyle(color: HomeColors.textPrimary, fontSize: 28, fontWeight: FontWeight.w600)),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (cfg.roomTitle != null)
+                                Text(cfg.roomTitle!, style: const TextStyle(color: HomeColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600)),
+                              if (cfg.roomSubtitle != null)
+                                Text(cfg.roomSubtitle!,
+                                    style: TextStyle(color: HomeColors.textPrimary.withValues(alpha: .8), fontSize: 12, fontWeight: FontWeight.w400)),
+                            ],
+                          ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _MetricChip(item: MetricItem(icon: 'assets/icons/temperature_icon.svg', label: 'Температура', value: '24°C')),
+                      const SizedBox(width: 18),
+                      _MetricChip(item: MetricItem(icon: 'assets/icons/humidity_icon.svg', label: 'Влажность', value: '30%')),
+                    ],
+                  )
+                ],
+              ),
           ],
         ),
       ),

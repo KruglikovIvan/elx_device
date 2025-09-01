@@ -14,6 +14,7 @@ import 'package:objectbox/internal.dart'
 import 'package:objectbox/objectbox.dart' as obx;
 import 'package:objectbox_flutter_libs/objectbox_flutter_libs.dart';
 
+import 'features/dashboard/data/models/device_obx.dart';
 import 'features/dashboard/data/models/room_obx.dart';
 
 export 'package:objectbox/objectbox.dart'; // so that callers only have to import this file
@@ -22,7 +23,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(1, 2149858817525486410),
     name: 'DeviceObx',
-    lastPropertyId: const obx_int.IdUid(6, 8241801283880827036),
+    lastPropertyId: const obx_int.IdUid(13, 970614067835425878),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -63,6 +64,42 @@ final _entities = <obx_int.ModelEntity>[
         type: 9,
         flags: 0,
       ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(8, 7621947271259316413),
+        name: 'tempSetpoint',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(9, 5184472815718486847),
+        name: 'mode',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(10, 8363890129452199642),
+        name: 'brightness',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(11, 2467240715149831878),
+        name: 'hue',
+        type: 8,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(12, 6021417497107403404),
+        name: 'sat',
+        type: 8,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(13, 970614067835425878),
+        name: 'val',
+        type: 8,
+        flags: 0,
+      ),
     ],
     relations: <obx_int.ModelRelation>[],
     backlinks: <obx_int.ModelBacklink>[],
@@ -96,13 +133,6 @@ final _entities = <obx_int.ModelEntity>[
         name: 'image',
         type: 9,
         flags: 0,
-      ),
-      obx_int.ModelProperty(
-        id: const obx_int.IdUid(5, 7881007985960797061),
-        name: 'slug',
-        type: 9,
-        flags: 2080,
-        indexId: const obx_int.IdUid(2, 909988314475417724),
       ),
     ],
     relations: <obx_int.ModelRelation>[],
@@ -155,12 +185,12 @@ obx_int.ModelDefinition getObjectBoxModel() {
   final model = obx_int.ModelInfo(
     entities: _entities,
     lastEntityId: const obx_int.IdUid(2, 6449570897154394686),
-    lastIndexId: const obx_int.IdUid(2, 909988314475417724),
+    lastIndexId: const obx_int.IdUid(3, 3439483460714460448),
     lastRelationId: const obx_int.IdUid(0, 0),
     lastSequenceId: const obx_int.IdUid(0, 0),
     retiredEntityUids: const [],
-    retiredIndexUids: const [],
-    retiredPropertyUids: const [],
+    retiredIndexUids: const [3439483460714460448, 909988314475417724],
+    retiredPropertyUids: const [2115870041868171310, 7881007985960797061],
     retiredRelationUids: const [],
     modelVersion: 5,
     modelVersionParserMinimum: 5,
@@ -180,13 +210,19 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final nameOffset = fbb.writeString(object.name);
         final iconOffset = fbb.writeString(object.icon);
         final typeOffset = fbb.writeString(object.type);
-        fbb.startTable(7);
+        fbb.startTable(14);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, nameOffset);
         fbb.addOffset(2, iconOffset);
         fbb.addBool(3, object.enabled);
         fbb.addInt64(4, object.room.targetId);
         fbb.addOffset(5, typeOffset);
+        fbb.addInt64(7, object.tempSetpoint);
+        fbb.addInt64(8, object.mode);
+        fbb.addInt64(9, object.brightness);
+        fbb.addFloat64(10, object.hue);
+        fbb.addFloat64(11, object.sat);
+        fbb.addFloat64(12, object.val);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -214,12 +250,48 @@ obx_int.ModelDefinition getObjectBoxModel() {
           10,
           false,
         );
+        final tempSetpointParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          18,
+        );
+        final modeParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          20,
+        );
+        final brightnessParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          22,
+        );
+        final hueParam = const fb.Float64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          24,
+        );
+        final satParam = const fb.Float64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          26,
+        );
+        final valParam = const fb.Float64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          28,
+        );
         final object = DeviceObx(
           id: idParam,
           type: typeParam,
           name: nameParam,
           icon: iconParam,
           enabled: enabledParam,
+          tempSetpoint: tempSetpointParam,
+          mode: modeParam,
+          brightness: brightnessParam,
+          hue: hueParam,
+          sat: satParam,
+          val: valParam,
         );
         object.room.targetId = const fb.Int64Reader().vTableGet(
           buffer,
@@ -249,13 +321,11 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final titleOffset = fbb.writeString(object.title);
         final subtitleOffset = fbb.writeString(object.subtitle);
         final imageOffset = fbb.writeString(object.image);
-        final slugOffset = fbb.writeString(object.slug);
         fbb.startTable(6);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, titleOffset);
         fbb.addOffset(2, subtitleOffset);
         fbb.addOffset(3, imageOffset);
-        fbb.addOffset(4, slugOffset);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -268,9 +338,6 @@ obx_int.ModelDefinition getObjectBoxModel() {
           4,
           0,
         );
-        final slugParam = const fb.StringReader(
-          asciiOptimization: true,
-        ).vTableGet(buffer, rootOffset, 12, '');
         final titleParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 6, '');
@@ -282,7 +349,6 @@ obx_int.ModelDefinition getObjectBoxModel() {
         ).vTableGet(buffer, rootOffset, 10, '');
         final object = RoomObx(
           id: idParam,
-          slug: slugParam,
           title: titleParam,
           subtitle: subtitleParam,
           image: imageParam,
@@ -335,6 +401,36 @@ class DeviceObx_ {
   static final type = obx.QueryStringProperty<DeviceObx>(
     _entities[0].properties[5],
   );
+
+  /// See [DeviceObx.tempSetpoint].
+  static final tempSetpoint = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[6],
+  );
+
+  /// See [DeviceObx.mode].
+  static final mode = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[7],
+  );
+
+  /// See [DeviceObx.brightness].
+  static final brightness = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[8],
+  );
+
+  /// See [DeviceObx.hue].
+  static final hue = obx.QueryDoubleProperty<DeviceObx>(
+    _entities[0].properties[9],
+  );
+
+  /// See [DeviceObx.sat].
+  static final sat = obx.QueryDoubleProperty<DeviceObx>(
+    _entities[0].properties[10],
+  );
+
+  /// See [DeviceObx.val].
+  static final val = obx.QueryDoubleProperty<DeviceObx>(
+    _entities[0].properties[11],
+  );
 }
 
 /// [RoomObx] entity fields to define ObjectBox queries.
@@ -357,11 +453,6 @@ class RoomObx_ {
   /// See [RoomObx.image].
   static final image = obx.QueryStringProperty<RoomObx>(
     _entities[1].properties[3],
-  );
-
-  /// See [RoomObx.slug].
-  static final slug = obx.QueryStringProperty<RoomObx>(
-    _entities[1].properties[4],
   );
 
   /// see [RoomObx.devices]

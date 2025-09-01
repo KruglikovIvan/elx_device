@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../data/models/room_obx.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../app/router.dart';
+import '../../data/models/device_obx.dart';
 import '../state/obx_providers.dart';
 import '../ui/home_theme.dart';
 
@@ -60,7 +62,6 @@ class DevicesGridSection {
   ];
 }
 
-/// Один тайл устройства (как у тебя было)
 class DeviceTile extends ConsumerWidget {
   const DeviceTile({super.key, required this.item});
   final DeviceObx item;
@@ -78,7 +79,9 @@ class DeviceTile extends ConsumerWidget {
       borderRadius: BorderRadius.circular(HomeDims.radius12),
       child: InkWell(
         borderRadius: BorderRadius.circular(HomeDims.radius12),
-        onTap: () => repo.setEnabled(item.id, !on),
+        onTap: () {
+          context.pushNamed(AppRoute.device.name, extra: DeviceNavArgs(deviceId: item.id));
+        },
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -107,7 +110,7 @@ class DeviceTile extends ConsumerWidget {
                         }
                         return Colors.transparent;
                       }),
-                      onChanged: (v) => repo.setEnabled(item.id, v),
+                      onChanged: (v) => repo.toggle(item.id, v),
                       thumbIcon: WidgetStateProperty.resolveWith((states) {
                         final selected = states.contains(WidgetState.selected);
                         return Icon(

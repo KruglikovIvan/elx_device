@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../objectbox.g.dart';
 import '../../data/local/objectbox_store.dart';
+import '../../data/models/device_obx.dart';
 import '../../data/models/room_obx.dart';
 
 final objectBoxProvider = FutureProvider<AppObjectBox>((ref) async {
@@ -16,9 +17,9 @@ final devicesBoxProvider = Provider<Box<DeviceObx>>((ref) => ref.watch(objectBox
 final seedProvider = FutureProvider<void>((ref) async {
   final obx = await ref.watch(objectBoxProvider.future);
   if (obx.rooms.isEmpty()) {
-    final kitchen = RoomObx(slug: 'bedroom', title: 'Спальня', subtitle: '3 устройства', image: 'assets/images/rooms/bedroom.jpg');
-    final bath    = RoomObx(slug: 'bathroom', title: 'Ванная', subtitle: '3 устройстваа', image: 'assets/images/rooms/bathroom.jpg');
-    final living  = RoomObx(slug: 'kitchen', title: 'Кухня', subtitle: '3 устройства', image: 'assets/images/rooms/kitchen.jpg');
+    final kitchen = RoomObx(title: 'Спальня', subtitle: '3 устройства', image: 'assets/images/rooms/bedroom.jpg');
+    final bath    = RoomObx(title: 'Ванная', subtitle: '3 устройстваа', image: 'assets/images/rooms/bathroom.jpg');
+    final living  = RoomObx(title: 'Кухня', subtitle: '3 устройства', image: 'assets/images/rooms/kitchen.jpg');
 
     obx.rooms.putMany([kitchen, bath, living]);
 
@@ -33,6 +34,7 @@ abstract class RoomsRepo {
   Future<RoomObx?> get(int id);
   Stream<RoomObx?> watch(int id);
   Stream<List<RoomObx>> watchAll();
+  Stream<RoomObx?> watchById(int roomId);
 }
 
 class RoomsRepoImpl implements RoomsRepo {
@@ -50,12 +52,10 @@ class RoomsRepoImpl implements RoomsRepo {
   @override
   Stream<List<RoomObx>> watchAll() =>
       _rooms.query().watch(triggerImmediately: true).map((q) => q.find());
-}
 
-extension RoomsRepoSlug on RoomsRepoImpl {
-  Stream<RoomObx?> watchBySlug(String slug) =>
-      _rooms.query(RoomObx_.slug.equals(slug)).watch(triggerImmediately: true)
-          .map((q) => q.findFirst());
+  @override
+  Stream<RoomObx?> watchById(int roomId) =>
+      _rooms.query(RoomObx_.id.equals(roomId)).watch(triggerImmediately: true).map((q) => q.findFirst());
 }
 
 final roomsRepoProvider = Provider<RoomsRepo>((ref) {
@@ -65,8 +65,10 @@ final roomsRepoProvider = Provider<RoomsRepo>((ref) {
 
 abstract class DevicesRepo {
   Stream<List<DeviceObx>> watchAll();
+  Stream<DeviceObx?> watchById(int deviceId);
   Stream<List<DeviceObx>> watchByRoomId(int roomId);
-  Future<void> setEnabled(int deviceId, bool enabled);
+  Future<void> toggle(int deviceId, bool value);
+  Future<void> updatePartial(int deviceId, void Function(DeviceObx d) apply);
 }
 
 class DevicesRepoImpl implements DevicesRepo {
@@ -78,16 +80,28 @@ class DevicesRepoImpl implements DevicesRepo {
       _devices.query().watch(triggerImmediately: true).map((q) => q.find());
 
   @override
+  Stream<DeviceObx?> watchById(int deviceId) =>
+      _devices.query(DeviceObx_.id.equals(deviceId)).watch(triggerImmediately: true).map((q) => q.findFirst());
+
+  @override
   Stream<List<DeviceObx>> watchByRoomId(int roomId) =>
       _devices.query(DeviceObx_.room.equals(roomId))
           .watch(triggerImmediately: true)
           .map((q) => q.find());
 
   @override
-  Future<void> setEnabled(int deviceId, bool enabled) async {
+  Future<void> toggle(int deviceId, bool value) async {
     final d = _devices.get(deviceId);
     if (d == null) return;
-    d.enabled = enabled;
+    d.enabled = value;
+    _devices.put(d);
+  }
+
+  @override
+  Future<void> updatePartial(int deviceId, void Function(DeviceObx d) apply) async {
+    final d = _devices.query(DeviceObx_.id.equals(deviceId)).build().findFirst();
+    if (d == null) return;
+    apply(d);
     _devices.put(d);
   }
 }

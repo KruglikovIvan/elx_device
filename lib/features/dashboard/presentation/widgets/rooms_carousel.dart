@@ -1,37 +1,55 @@
 import 'package:elx_device/app/router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../models/room_card_item.dart';
+import '../../data/models/room_obx.dart';
+import '../state/room_providers.dart';
 import '../ui/home_theme.dart';
 
-class RoomsCarousel extends StatelessWidget {
+class RoomsCarousel extends ConsumerWidget {
   const RoomsCarousel({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final roomsAsync = ref.watch(roomsAllProvider);
+
     return SizedBox(
       height: HomeDims.roomHeight,
-      child: ListView.separated(
-        key: const PageStorageKey('rooms_carousel'),
-        physics: const BouncingScrollPhysics(),
-        cacheExtent: 300,
-        padding: const EdgeInsets.symmetric(horizontal: HomeDims.hPad),
-        scrollDirection: Axis.horizontal,
-        itemCount: DemoRooms.demoRooms.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 16),
-        itemBuilder: (_, i) => RoomCard(item: DemoRooms.demoRooms[i]),
+      child: roomsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Text('Не удалось загрузить комнаты: $e', style: const TextStyle(color: Colors.white70)),
+        ),
+        data: (rooms) {
+          if (rooms.isEmpty) {
+            return const Center(
+              child: Text('Комнат пока нет', style: TextStyle(color: Colors.white70)),
+            );
+          }
+          return ListView.separated(
+            key: const PageStorageKey('rooms_carousel'),
+            physics: const BouncingScrollPhysics(),
+            cacheExtent: 300,
+            padding: const EdgeInsets.symmetric(horizontal: HomeDims.hPad),
+            scrollDirection: Axis.horizontal,
+            itemCount: rooms.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (_, i) => RoomCard(room: rooms[i]),
+          );
+        },
       ),
     );
   }
 }
 
 class RoomCard extends StatelessWidget {
-  const RoomCard({super.key, required this.item});
-  final RoomCardItem item;
+  const RoomCard({super.key, required this.room});
+  final RoomObx room;
 
   @override
   Widget build(BuildContext context) {
     final cardW = (MediaQuery.sizeOf(context).width * 0.82).clamp(280.0, 420.0);
+
     return SizedBox(
       width: cardW,
       child: Material(
@@ -42,24 +60,22 @@ class RoomCard extends StatelessWidget {
           onTap: () {
             context.pushNamed(
               AppRoute.room.name,
-              extra: RoomNavArgs(roomSlug: item.id),
+              extra: RoomNavArgs(roomId: room.id),
             );
           },
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // фон-изображение
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: HomeColors.navBg,
                   image: DecorationImage(
-                    image: AssetImage(item.image),
+                    image: AssetImage(room.image),
                     fit: BoxFit.cover,
                     opacity: 0.4,
                   ),
                 ),
               ),
-              // подписи
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Align(
@@ -68,14 +84,14 @@ class RoomCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.title,
+                      Text(room.title,
                           style: const TextStyle(
                             color: HomeColors.textPrimary,
                             fontWeight: FontWeight.w500,
                             fontSize: 14,
                             letterSpacing: 0,
                           )),
-                      Text(item.subtitle,
+                      Text(room.subtitle,
                           style: TextStyle(
                             color: HomeColors.textPrimary.withValues(alpha: 0.8),
                             fontSize: 12,

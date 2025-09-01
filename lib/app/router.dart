@@ -11,6 +11,7 @@ import 'package:elx_device/features/auth/presentation/recover_password_screen.da
 import 'package:elx_device/features/auth/presentation/verify_code_screen.dart';
 import 'package:elx_device/features/auth/presentation/change_password_screen.dart';
 
+import '../features/dashboard/presentation/state/devices_providers.dart';
 import '../features/dashboard/presentation/state/room_providers.dart';
 
 final authStateProvider = StateProvider<bool>((_) => true);
@@ -23,7 +24,8 @@ enum AppRoute {
   verifyCode('/verify-code'),
   changePassword('/change-password'),
   home('/home'),
-  room('/room');
+  room('/room'),
+  device('/device');
 
   const AppRoute(this.path);
   final String path;
@@ -42,8 +44,13 @@ class RoomTopBarArgs {
 }
 
 class RoomNavArgs {
-  const RoomNavArgs({required this.roomSlug});
-  final String roomSlug;
+  const RoomNavArgs({required this.roomId});
+  final int roomId;
+}
+
+class DeviceNavArgs {
+  const DeviceNavArgs({required this.deviceId});
+  final int deviceId;
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -104,7 +111,23 @@ final routerProvider = Provider<GoRouter>((ref) {
             child: ProviderScope(
               overrides: [
                 screenModeProvider.overrideWithValue(ScreenMode.room),
-                currentRoomSlugProvider.overrideWithValue(args.roomSlug),
+                currentRoomIdProvider.overrideWithValue(args.roomId),
+              ],
+              child: const HomeScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoute.device.path,
+        name: AppRoute.device.name,
+        pageBuilder: (ctx, state) {
+          final args = state.extra as DeviceNavArgs;
+          return NoTransitionPage(
+            child: ProviderScope(
+              overrides: [
+                screenModeProvider.overrideWithValue(ScreenMode.device /* или special mode, если хочешь */),
+                currentDeviceIdProvider.overrideWithValue(args.deviceId),
               ],
               child: const HomeScreen(),
             ),
