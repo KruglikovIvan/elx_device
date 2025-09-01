@@ -1,21 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../ui/home_theme.dart';
 import '../state/devices_providers.dart';
 import '../state/room_providers.dart';
-import '../../data/models/device_obx.dart';
 import '../../data/models/room_obx.dart';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../state/devices_providers.dart';
 import '../state/obx_providers.dart';
-import '../state/room_providers.dart';
-import '../ui/home_theme.dart';
 
 class AcDeviceBody extends ConsumerStatefulWidget {
   const AcDeviceBody({super.key});
@@ -31,6 +23,42 @@ class _AcDeviceBodyState extends ConsumerState<AcDeviceBody> {
   static const int _maxTemp = 30;
 
   int? _lastWrittenTemp;
+  DateTime _lastWriteTs = DateTime.fromMillisecondsSinceEpoch(0);
+  static const _writeGap = Duration(milliseconds: 90);
+  int? _pendingTemp;
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _maybeWriteTemp(DevicesRepo repo, int deviceId, int t) {
+    if (_lastWrittenTemp == t) return;
+
+    final now = DateTime.now();
+    final since = now.difference(_lastWriteTs);
+
+    if (since >= _writeGap) {
+      repo.updatePartial(deviceId, (x) => x.tempSetpoint = t);
+      _lastWrittenTemp = t;
+      _lastWriteTs = now;
+      return;
+    }
+
+    _pendingTemp = t;
+    _debounce ??= Timer(_writeGap - since, () {
+      final val = _pendingTemp;
+      _debounce = null;
+      if (val != null && val != _lastWrittenTemp) {
+        repo.updatePartial(deviceId, (x) => x.tempSetpoint = val);
+        _lastWrittenTemp = val;
+        _lastWriteTs = DateTime.now();
+        _pendingTemp = null;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,9 +92,10 @@ class _AcDeviceBodyState extends ConsumerState<AcDeviceBody> {
 
         final currentTemp = (_dragTemp ?? d.tempSetpoint ?? 20).clamp(_minTemp, _maxTemp);
 
-        return ListView(
-          padding: EdgeInsets.only(top: 24),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
+            const SizedBox(height: 24),
             roomAsync.when(
               data: (room) => _MetricsRowLarge(
                 temperature: room?.temperatureC,
@@ -75,8 +104,24 @@ class _AcDeviceBodyState extends ConsumerState<AcDeviceBody> {
               ),
               loading: () => const SizedBox(),
               error: (_, __) => _MetricsRowLarge(
-                temperature: null, humidity: null, consumptionKw: _formatConsumptionKw(d.consumption),
+                temperature: null,
+                humidity: null,
+                consumptionKw: _formatConsumptionKw(d.consumption),
               ),
+            ),
+            const SizedBox(height: 16),
+            _TemperatureDial(
+              value: currentTemp,
+              min: _minTemp,
+              max: _maxTemp,
+              size: AcDims.dialSize,
+              rotationDeg: AcDims.dialRotationDeg,
+              startDeg: AcDims.dialStartDeg,
+              sweepDeg: AcDims.dialSweepDeg,
+              strokeWidth: AcDims.dialStroke,
+              knobRadius: AcDims.dialKnobR,
+              onChanging: (t) { setState(() => _dragTemp = t); _maybeWriteTemp(repo, d.id, t); },
+              onChanged: (t) { _maybeWriteTemp(repo, d.id, t.clamp(_minTemp, _maxTemp)); setState(() => _dragTemp = null); },
             ),
           ],
         );
@@ -114,7 +159,7 @@ class _MetricsRowLarge extends StatelessWidget {
             value: RichText(
               text: TextSpan(
                 children: [
-                  TextSpan(text: temperature != null ? '${temperature}' : '—', style: _primary),
+                  TextSpan(text: temperature != null ? '$temperature' : '—', style: _primary),
                   if (temperature != null) const TextSpan(text: ' '),
                   if (temperature != null) TextSpan(text: '℃', style: _unit),
                 ],
@@ -178,5 +223,262 @@ class _MetricsRowLarge extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _TemperatureDial extends StatefulWidget {
+  const _TemperatureDial({
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanging,
+    required this.onChanged,
+    this.size = 248,
+    this.rotationDeg = 0,
+    this.startDeg = 135,
+    this.sweepDeg = 270,
+    this.strokeWidth = 18,
+    this.knobRadius = 12,
+  });
+
+  final int value;
+  final int min;
+  final int max;
+  final ValueChanged<int> onChanging;
+  final ValueChanged<int> onChanged;
+
+  final double size;
+  final double rotationDeg;
+  final double startDeg;
+  final double sweepDeg;
+  final double strokeWidth;
+  final double knobRadius;
+
+  @override
+  State<_TemperatureDial> createState() => _TemperatureDialState();
+}
+
+class _TemperatureDialState extends State<_TemperatureDial> {
+  late double _current;
+  late double _startRad;
+  late double _sweepRad;
+
+  bool _dragging = false;
+
+  Offset _center(double size) => Offset(size / 2, size / 2);
+  double _radius(double size) => math.min(size, size) / 2 - widget.strokeWidth / 2 - widget.knobRadius / 2;
+
+  Offset _knobPos(double size) {
+    final t = ((_current - widget.min) / (widget.max - widget.min)).clamp(0.0, 1.0);
+    final ang = _startRad + _sweepRad * t;
+    final c = _center(size);
+    final r = _radius(size);
+    return Offset(c.dx + r * math.cos(ang), c.dy + r * math.sin(ang));
+  }
+
+  double get _grabRadius => widget.knobRadius + 10;
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.value.toDouble();
+    _startRad = _deg2rad(widget.startDeg);
+    _sweepRad = _deg2rad(widget.sweepDeg);
+  }
+
+  @override
+  void didUpdateWidget(covariant _TemperatureDial oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _current = widget.value.toDouble();
+    if (oldWidget.startDeg != widget.startDeg || oldWidget.sweepDeg != widget.sweepDeg) {
+      _startRad = _deg2rad(widget.startDeg);
+      _sweepRad = _deg2rad(widget.sweepDeg);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = widget.size;
+
+    return RepaintBoundary(
+      child: Transform.rotate(
+        angle: _deg2rad(widget.rotationDeg),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onPanStart: (d) {
+            final sizePx = widget.size;
+            final p = d.localPosition;
+            final kp = _knobPos(sizePx);
+            if ((p - kp).distance <= _grabRadius) {
+              _dragging = true;
+              _updateFromLocalPos(p, sizePx, commit: false);
+            } else {
+              _dragging = false;
+            }
+          },
+          onPanUpdate: (d) {
+            if (!_dragging) return;
+            _updateFromLocalPos(d.localPosition, widget.size, commit: false);
+          },
+          onPanEnd: (_) {
+            if (_dragging) widget.onChanged(_current.round());
+            _dragging = false;
+          },
+          onTapDown: (d) {
+            final p = d.localPosition;
+            final kp = _knobPos(widget.size);
+            if ((p - kp).distance <= _grabRadius) {
+              _dragging = true;
+              _updateFromLocalPos(p, widget.size, commit: true);
+              _dragging = false;
+            }
+          },
+          child: SizedBox(
+            width: size, height: size,
+            child: CustomPaint(
+              painter: _DialPainter(
+                value: _current,
+                min: widget.min.toDouble(),
+                max: widget.max.toDouble(),
+                startAngle: _startRad,
+                sweepAngle: _sweepRad,
+                strokeWidth: widget.strokeWidth,
+                knobRadius: widget.knobRadius,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 8),
+                    const Text('Температура', style: TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${_current.round()} ℃',
+                      style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _updateFromLocalPos(Offset p, double size, {required bool commit}) {
+    final center = Offset(size / 2, size / 2);
+    final v = p - center;
+
+    double angle = math.atan2(v.dy, v.dx);
+    if (angle < 0) angle += 2 * math.pi;
+
+    final start = _normalizeAngle(_startRad);
+    final endRaw = _normalizeAngle(_startRad + _sweepRad);
+
+    double sector = endRaw - start;
+    if (sector <= 0) sector += 2 * math.pi;
+
+    double dist = angle - start;
+    if (dist < 0) dist += 2 * math.pi;
+
+    if (dist > sector) dist = sector;
+
+    final t = dist / sector;
+
+    final val = (widget.min + t * (widget.max - widget.min)).round();
+
+    setState(() => _current = val.toDouble());
+    widget.onChanging(val);
+    if (commit) widget.onChanged(val);
+  }
+
+  double _deg2rad(double deg) => deg * math.pi / 180.0;
+
+  double _normalizeAngle(double a) {
+    final twoPi = 2 * math.pi;
+    a %= twoPi;
+    if (a < 0) a += twoPi;
+    return a;
+  }
+}
+
+class _DialPainter extends CustomPainter {
+  _DialPainter({
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.startAngle,
+    required this.sweepAngle,
+    required this.strokeWidth,
+    required this.knobRadius,
+  });
+
+  final double value;
+  final double min;
+  final double max;
+  final double startAngle;
+  final double sweepAngle;
+  final double strokeWidth;
+  final double knobRadius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2 - strokeWidth / 2 - knobRadius / 2;
+
+    final arcRect = Rect.fromCircle(center: center, radius: radius);
+
+    final bgPaint = Paint()
+      ..color = const Color(0xFF1F1F25)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = strokeWidth
+      ..isAntiAlias = true;
+    canvas.drawArc(arcRect, startAngle, sweepAngle, false, bgPaint);
+
+    const cStart = Color(0xFFF5F5F3);
+    const cMid   = Color(0xFFB0CB1F);
+    const cEnd   = Color(0xFF809324);
+
+    const double seamShift = 0.02;
+    final gradient = SweepGradient(
+      startAngle: 0.0,
+      endAngle: 2 * math.pi,
+      colors: const [cStart, cMid, cEnd],
+      stops: const [0.0,   0.6,  1.0],
+      transform: GradientRotation(startAngle - seamShift),
+      tileMode: TileMode.clamp,
+    );
+    final shader = gradient.createShader(arcRect);
+
+    final t = ((value - min) / (max - min)).clamp(0.0, 1.0);
+    final activePaint = Paint()
+      ..shader = shader
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.butt
+      ..isAntiAlias = true;
+
+    if (t > 0) {
+      final sweepActive = (t >= 0.999) ? sweepAngle : sweepAngle * t;
+      canvas.drawArc(arcRect, startAngle, sweepActive, false, activePaint);
+    }
+
+    final angle = startAngle + sweepAngle * t;
+    final knob = Offset(center.dx + radius * math.cos(angle), center.dy + radius * math.sin(angle));
+    final knobPaint = Paint()..color = Colors.white;
+    canvas.drawCircle(knob, knobRadius, knobPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DialPainter old) {
+    return value != old.value ||
+        min != old.min ||
+        max != old.max ||
+        startAngle != old.startAngle ||
+        sweepAngle != old.sweepAngle ||
+        strokeWidth != old.strokeWidth ||
+        knobRadius != old.knobRadius;
   }
 }

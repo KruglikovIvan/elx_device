@@ -13,6 +13,7 @@ class HomeColors {
   static const activeTrackColor = Color(0xFF3F3D53);
   static const inactiveThumbColor = Color(0xFF838184);
   static const inactiveTrackColor = Color(0xFF2B2A38);
+  static const startAcConfigGradient = Color(0xFFF5F5F3);
 }
 
 class HomeDims {
@@ -24,4 +25,13 @@ class HomeDims {
   static const deviceTileH = 116.0;
   static const topBarH = 130.0;
   static const topBarWithImageH = 160.0;
+}
+
+class AcDims {
+  static const dialSize = 248.0;
+  static const dialStroke = 18.0;
+  static const dialKnobR = 15.0;
+  static const dialRotationDeg = -1.05;
+  static const dialStartDeg = 135.0;
+  static const dialSweepDeg = 270.0;
 }
