@@ -117,7 +117,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: AutofillGroup(
             child: Column(
               children: [
-                // Email
                 TextFormField(
                   controller: emailCtrl,
                   focusNode: _emailFocus,
@@ -132,7 +131,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Password
                 PasswordField(
                   controller: passCtrl,
                   hint: 'Пароль',

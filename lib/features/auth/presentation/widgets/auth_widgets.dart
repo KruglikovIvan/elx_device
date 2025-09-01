@@ -3,15 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../ui/auth_theme.dart';
 
-/// Layout of all auth screens: Safe Area + scroll + Fill Remaining
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
     required this.children,
     this.top = 80,
     this.bottom = 24,
-    this.overlayStyle = SystemUiOverlayStyle.light, // by default light icons
-    this.background, // custom background widget (e.g. SVG)
+    this.overlayStyle = SystemUiOverlayStyle.light,
+    this.background,
   });
 
   final List<Widget> children;
@@ -70,7 +69,6 @@ class AuthLogo extends StatelessWidget {
   }
 }
 
-/// Password field with an eye
 class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,
@@ -236,17 +234,16 @@ class AuthInlineLink extends StatelessWidget {
               letterSpacing: 0,
             ),
           ),
-          // only the second part is clickable
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10), // ~44px hit-area height
+            padding: const EdgeInsets.symmetric(vertical: 10),
             child: InkWell(
               onTap: onTap,
               borderRadius: BorderRadius.circular(6),
-              splashFactory: NoSplash.splashFactory, // without the "button" effect
+              splashFactory: NoSplash.splashFactory,
               hoverColor: Colors.transparent,
               highlightColor: Colors.transparent,
               child: const Text(
-                '', // placeholder for baseline
+                '',
                 style: TextStyle(height: 0),
               ),
             ),
@@ -275,7 +272,7 @@ class AuthInlineLink extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 letterSpacing: 0,
-                decoration: TextDecoration.none, // without underlining
+                decoration: TextDecoration.none,
               ),
             ),
           ),

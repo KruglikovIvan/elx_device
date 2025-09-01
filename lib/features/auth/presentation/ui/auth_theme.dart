@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Colors from Figma
 class AuthColors {
   static const white = Colors.white;
   static const bg = Color(0xFF18171C);
@@ -23,7 +22,6 @@ class AuthDims {
   static const buttonH = 48.0;
 }
 
-/// Generic Decorator for TextField/TextFormField
 InputDecoration authInputDecoration(String hint) => InputDecoration(
   hintText: hint,
   hintStyle: const TextStyle(color: AuthColors.hint),
@@ -37,7 +35,6 @@ InputDecoration authInputDecoration(String hint) => InputDecoration(
   ),
 );
 
-/// Primary button style (48 px)
 ButtonStyle authPrimaryButtonStyle() => FilledButton.styleFrom(
   backgroundColor: AuthColors.brand,
   disabledBackgroundColor: AuthColors.brand.withValues(alpha: 0.4),
@@ -53,7 +50,6 @@ ButtonStyle authPrimaryButtonStyle() => FilledButton.styleFrom(
   ),
 );
 
-/// Outlined Google button style (48 px)
 ButtonStyle authGoogleButtonStyle() => OutlinedButton.styleFrom(
   backgroundColor: AuthColors.white,
   foregroundColor: AuthColors.bg,

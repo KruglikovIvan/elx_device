@@ -40,7 +40,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Пароль успешно изменён')),
       );
-      context.go('/login'); // или другой маршрут по флоу
+      context.go('/login');
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -70,7 +70,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Новый пароль
                 PasswordField(
                   controller: _passCtrl,
                   hint: 'Новый пароль',
@@ -80,7 +79,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 14),
-                // Подтвердить пароль
                 PasswordField(
                   controller: _confirmCtrl,
                   hint: 'Подтвердить пароль',

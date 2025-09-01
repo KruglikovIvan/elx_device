@@ -69,7 +69,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       final code = _codeCtrl.text.trim();
       // TODO: verify usecase: await ref.read(verifyCodeProvider)(email: widget.email, code: code);
       if (!mounted) return;
-      context.go('/home'); // подставь нужный маршрут
+      context.go('/home');
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

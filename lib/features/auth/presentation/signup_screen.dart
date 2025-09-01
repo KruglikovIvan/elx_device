@@ -52,7 +52,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       // TODO: sign up usecase
       // await ref.read(signUpUsecaseProvider).call(...);
       if (!mounted) return;
-      context.go('/home'); // подставь свой маршрут
+      context.go('/home');
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -80,7 +80,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Имя
               TextFormField(
                 controller: _nameCtrl,
                 textInputAction: TextInputAction.next,
@@ -96,7 +95,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Email
               TextFormField(
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
@@ -114,7 +112,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Пароль
               PasswordField(
                 controller: _passCtrl,
                 hint: 'Пароль',
@@ -129,7 +126,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Подтверждение пароля
               PasswordField(
                 controller: _confirmCtrl,
                 hint: 'Повторите пароль',
@@ -146,7 +142,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
         const SizedBox(height: 20),
 
-        // Создать аккаунт
         FilledButton(
           onPressed: (!_submitting && _validNow) ? _submit : null,
           style: authPrimaryButtonStyle(),
@@ -165,9 +160,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
         const SizedBox(height: 16),
 
-
-
-        // Google
         OutlinedButton(
           onPressed: () {/* Google sign up */},
           style: authGoogleButtonStyle(),
@@ -184,7 +176,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
         const Spacer(),
 
-        // Нижняя ссылка "Войти"
         Padding(
           padding: const EdgeInsets.only(bottom: 24),
           child: AuthInlineLink(

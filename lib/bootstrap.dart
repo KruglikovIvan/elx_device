@@ -7,9 +7,6 @@ Future<void> bootstrap() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: binding);
 
-  // тут — DI, prefs, crashlytics (только быстрое)
-  // await initDependencies();
-
   FlutterNativeSplash.remove();
 
   runApp(const ProviderScope(child: AppRoot()));

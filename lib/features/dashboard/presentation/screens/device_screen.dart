@@ -22,11 +22,10 @@ class DeviceScreen extends ConsumerWidget {
       data: (d) {
         if (d == null) return const Scaffold(body: Center(child: Text('Устройство не найдено')));
 
-        // Выбор «плагина» по типу
         Widget body;
         switch (d.type) {
           case DeviceType.airConditioner:
-            body = const AcDeviceBody(); // виджет из предыдущего шага
+            body = const AcDeviceBody();
             break;
         // case 'Освещение':
         //   body = const LightDeviceBody();
@@ -39,7 +38,6 @@ class DeviceScreen extends ConsumerWidget {
         }
 
         return HomeScaffold(
-          // Внутри HomeScaffold уже читает topBarConfigProvider и показывает «девайсный» топбар.
           body: Expanded(child: body),
         );
       },
