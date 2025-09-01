@@ -7,6 +7,8 @@ import 'package:elx_device/features/dashboard/presentation/widgets/rooms_carouse
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../mqtt/mqtt_providers.dart';
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -17,6 +19,20 @@ class HomeScreen extends ConsumerWidget {
     final devicesAsync = (cfg.mode == ScreenMode.room)
         ? ref.watch(devicesByRoomIdProvider(ref.watch(currentRoomIdProvider)))
         : ref.watch(devicesAllProvider);
+
+    ref.listen(dashboardDevicesProvider, (prev, next) {
+      next.when(
+        data: (items) {
+          // тут можно смотреть, что реально приходит
+          debugPrint('[MQTT] items: ${items.length}');
+          if (items.isNotEmpty) {
+            debugPrint('[MQTT] first: ${items.first}');
+          }
+        },
+        loading: () => debugPrint('[MQTT] loading…'),
+        error: (e, _) => debugPrint('[MQTT] error: $e'),
+      );
+    });
 
     return HomeScaffold(
       body: Expanded(

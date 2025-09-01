@@ -1,11 +1,17 @@
 import 'package:dio/dio.dart';
+import 'package:elx_device/features/auth/domain/auth_repository.dart';
+import 'package:elx_device/features/auth/domain/auth_result.dart';
 
-class DebugAuthRepository {
+class DebugAuthRepository implements AuthRepository {
   DebugAuthRepository(this._dio, this._pass);
   final Dio _dio;
   final String _pass;
 
-  Future<bool> signIn({required String login, required String password}) async {
+  @override
+  Future<AuthResult> signInWithLogin({
+    required String login,
+    required String password,
+  }) async {
     final form = <String, dynamic>{
       'version': '1',
       'pass': _pass,
@@ -16,27 +22,27 @@ class DebugAuthRepository {
 
     final resp = await _dio.post(
       '/',
-      data: form,
+      data: FormData.fromMap(form),
       options: Options(
-        contentType: Headers.formUrlEncodedContentType,
         responseType: ResponseType.plain,
+        validateStatus: (s) => s != null && s >= 200 && s < 500,
       ),
     );
 
-    final body = (resp.data ?? '').toString();
+    final body = (resp.data ?? '').toString().toLowerCase();
+    final ok =
+        body.contains('"ok"') || body.contains('>ok<') || body.contains(' ok ') ||
+        body.contains('success') || (resp.statusCode ?? 0) ~/ 100 == 2;
 
-    final lower = body.toLowerCase();
-    if (lower.contains('"ok"') ||
-        lower.contains('>ok<') ||
-        lower.contains('ok') ||
-        lower.contains('success')) {
-      return true;
+    if (!ok) {
+      return AuthResult(ok: false, message: 'Неверные логин или пароль');
     }
 
-    if (lower.contains('error') || lower.contains('wrong') || lower.contains('fail')) {
-      return false;
-    }
+    return const AuthResult(ok: true);
+  }
 
-    return resp.statusCode != null && resp.statusCode! >= 200 && resp.statusCode! < 300;
+  @override
+  Future<AuthResult> signInWithEmail({required String email, required String password}) async {
+    return const AuthResult(ok: false, message: 'Not supported in debug mode');
   }
 }

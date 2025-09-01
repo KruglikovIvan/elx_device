@@ -1,9 +1,11 @@
 import 'package:elx_device/app/router.dart';
+import 'package:elx_device/features/auth/presentation/providers/auth_mode_provider.dart';
+import 'package:elx_device/features/auth/presentation/providers/auth_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
-import '../data/debug_auth_providers.dart';
 import 'ui/auth_theme.dart';
 import 'widgets/auth_widgets.dart';
 
@@ -79,28 +81,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     setState(() => _submitted = true);
-    //if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() => _submitting = true);
     try {
-      final ok = await ref.read(debugAuthRepoProvider).signIn(
-        login: emailCtrl.text.trim(),
-        password: passCtrl.text,
-      );
+      final usecase = ref.read(signInUsecaseProvider);
+      final m = ref.read(authModeProvider);
+
+      final result = (m == AuthMode.email)
+          ? await usecase.byEmail(email: emailCtrl.text.trim(), password: passCtrl.text)
+          : await usecase.byLogin(login: emailCtrl.text.trim(), password: passCtrl.text);
 
       if (!mounted) return;
-      if (ok) {
+      if (result.ok) {
         ref.read(authStateProvider.notifier).state = true;
         context.goNamed(AppRoute.home.name);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Неверные логин или пароль')),
+          SnackBar(content: Text(result.message ?? 'Не удалось войти')),
         );
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Не удалось войти: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Ошибка входа: $e'))
+      );
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -108,6 +113,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final mode = ref.watch(authModeProvider);
+    final isEmail = mode == AuthMode.email;
+    final label = isEmail ? 'Email' : 'Логин';
+
+    Widget modeToggle() {
+      return Center(
+        child: SegmentedButton<AuthMode>(
+          segments: const [
+            ButtonSegment(value: AuthMode.email, label: Text('Email')),
+            ButtonSegment(value: AuthMode.login, label: Text('Логин')),
+          ],
+          selected: {mode},
+          onSelectionChanged: (s) {
+            ref.read(authModeProvider.notifier).state = s.first;
+            _submitted = false;
+            setState(() {});
+          },
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+              if (states.contains(WidgetState.selected)) {
+                return AuthColors.brand;
+              }
+              return AuthColors.inputFill;
+            }),
+            foregroundColor: WidgetStateProperty.all(AuthColors.textPrimary)
+          ),
+        ),
+      );
+    }
+
     return AuthScaffold(
       children: [
         const AuthLogo(),
@@ -116,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           title: 'Войти',
           subtitle: 'Авторизуйтесь, чтобы продолжить пользоваться\nумным домом',
         ),
-
+        if (kDebugMode) modeToggle(),
         const SizedBox(height: 24),
 
         Form(
@@ -129,12 +164,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   controller: emailCtrl,
                   focusNode: _emailFocus,
                   enabled: !_submitting,
-                  keyboardType: TextInputType.emailAddress,
+                  keyboardType: isEmail ? TextInputType.emailAddress : TextInputType.text,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.username, AutofillHints.email],
-                  decoration: authInputDecoration('Email'),
+                  decoration: authInputDecoration(label),
                   style: const TextStyle(color: AuthColors.textPrimary),
-                  //validator: _emailValidator,
+                  validator: isEmail ? _emailValidator : null,
                   onFieldSubmitted: (_) => _passFocus.requestFocus(),
                 ),
                 const SizedBox(height: 16),
@@ -145,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   enabled: !_submitting,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _submit(),
-                  //validator: _passValidator,
+                  validator: _passValidator,
                 ),
               ],
             ),
@@ -155,13 +190,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 24),
 
         FilledButton(
-          onPressed: _submit,//(!_submitting && _validNow) ? _submit : null,
+          onPressed: (!_submitting && _validNow) ? _submit : null,
           style: authPrimaryButtonStyle(),
           child: _submitting
               ? const SizedBox(
-            width: 22, height: 22,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+                  width: 22, height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Text('ВОЙТИ'),
         ),
 
