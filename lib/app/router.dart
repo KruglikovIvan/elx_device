@@ -11,6 +11,7 @@ import 'package:elx_device/features/auth/presentation/recover_password_screen.da
 import 'package:elx_device/features/auth/presentation/verify_code_screen.dart';
 import 'package:elx_device/features/auth/presentation/change_password_screen.dart';
 
+import '../features/dashboard/presentation/screens/device_screen.dart';
 import '../features/dashboard/presentation/state/devices_providers.dart';
 import '../features/dashboard/presentation/state/room_providers.dart';
 
@@ -129,10 +130,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           return NoTransitionPage(
             child: ProviderScope(
               overrides: [
-                screenModeProvider.overrideWithValue(ScreenMode.device /* или special mode, если хочешь */),
+                screenModeProvider.overrideWithValue(ScreenMode.device),
                 currentDeviceIdProvider.overrideWithValue(args.deviceId),
               ],
-              child: const HomeScreen(),
+              child: const DeviceScreen(),
             ),
           );
         },

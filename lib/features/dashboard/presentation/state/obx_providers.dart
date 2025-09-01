@@ -25,9 +25,9 @@ final seedProvider = FutureProvider<void>((ref) async {
 
     obx.rooms.putMany([bedroom, bathroom, kitchen]);
 
-    final d1 = DeviceObx(type: 'Освещение', name: 'Philips hue', icon: 'assets/icons/lamp_icon.svg', enabled: true)..room.target = bedroom;
-    final d2 = DeviceObx(type: 'Кондиционер', name: 'LG I12CGH', icon: 'assets/icons/air_conditioner_icon.svg')..room.target = bedroom;
-    final d3 = DeviceObx(type: 'Очиститель воздуха', name: 'Xiaomi', icon: 'assets/icons/air_purifier_icon.svg', enabled: true)..room.target = kitchen;
+    final d1 = DeviceObx(type: DeviceType.light, typeName: 'Освещение', name: 'Philips hue', icon: 'assets/icons/lamp_icon.svg', enabled: true)..room.target = bedroom;
+    final d2 = DeviceObx(type: DeviceType.airConditioner, typeName: 'Кондиционер', name: 'LG I12CGH', icon: 'assets/icons/air_conditioner_icon.svg', consumption: 11)..room.target = bedroom;
+    final d3 = DeviceObx(type: DeviceType.airPurifier, typeName: 'Очиститель воздуха', name: 'Xiaomi', icon: 'assets/icons/air_purifier_icon.svg', enabled: true)..room.target = kitchen;
     obx.devices.putMany([d1, d2, d3]);
   }
 });

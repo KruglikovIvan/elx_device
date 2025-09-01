@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:2149858817525486410",
-      "lastPropertyId": "14:9222623616950394827",
+      "lastPropertyId": "16:1230559031250652508",
       "name": "DeviceObx",
       "properties": [
         {
@@ -36,11 +36,6 @@
           "flags": 520,
           "indexId": "1:7185445886523658948",
           "relationTarget": "RoomObx"
-        },
-        {
-          "id": "6:8241801283880827036",
-          "name": "type",
-          "type": 9
         },
         {
           "id": "8:7621947271259316413",
@@ -76,6 +71,18 @@
           "id": "14:9222623616950394827",
           "name": "consumption",
           "type": 6
+        },
+        {
+          "id": "15:8908652670301101689",
+          "name": "typeName",
+          "type": 9
+        },
+        {
+          "id": "16:1230559031250652508",
+          "name": "typeIndex",
+          "type": 2,
+          "flags": 8,
+          "indexId": "4:2466744999395437296"
         }
       ],
       "relations": []
@@ -121,7 +128,7 @@
     }
   ],
   "lastEntityId": "2:6449570897154394686",
-  "lastIndexId": "3:3439483460714460448",
+  "lastIndexId": "4:2466744999395437296",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
@@ -133,7 +140,8 @@
   ],
   "retiredPropertyUids": [
     2115870041868171310,
-    7881007985960797061
+    7881007985960797061,
+    8241801283880827036
   ],
   "retiredRelationUids": [],
   "version": 1

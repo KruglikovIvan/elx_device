@@ -101,7 +101,7 @@ class DeviceTile extends ConsumerWidget {
                     item.icon,
                     width: 26, height: 26,
                     colorFilter: ColorFilter.mode(icColor, BlendMode.srcIn),
-                    semanticsLabel: item.type,
+                    semanticsLabel: item.typeName,
                   ),
                   const Spacer(),
                   Tooltip(
@@ -130,7 +130,7 @@ class DeviceTile extends ConsumerWidget {
               ),
               const Spacer(),
               Text(
-                item.type,
+                item.typeName,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: HomeColors.textPrimary, fontWeight: FontWeight.w500, fontSize: 16, letterSpacing: 0,

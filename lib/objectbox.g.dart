@@ -23,7 +23,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(1, 2149858817525486410),
     name: 'DeviceObx',
-    lastPropertyId: const obx_int.IdUid(14, 9222623616950394827),
+    lastPropertyId: const obx_int.IdUid(16, 1230559031250652508),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -57,12 +57,6 @@ final _entities = <obx_int.ModelEntity>[
         flags: 520,
         indexId: const obx_int.IdUid(1, 7185445886523658948),
         relationTarget: 'RoomObx',
-      ),
-      obx_int.ModelProperty(
-        id: const obx_int.IdUid(6, 8241801283880827036),
-        name: 'type',
-        type: 9,
-        flags: 0,
       ),
       obx_int.ModelProperty(
         id: const obx_int.IdUid(8, 7621947271259316413),
@@ -105,6 +99,19 @@ final _entities = <obx_int.ModelEntity>[
         name: 'consumption',
         type: 6,
         flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(15, 8908652670301101689),
+        name: 'typeName',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(16, 1230559031250652508),
+        name: 'typeIndex',
+        type: 2,
+        flags: 8,
+        indexId: const obx_int.IdUid(4, 2466744999395437296),
       ),
     ],
     relations: <obx_int.ModelRelation>[],
@@ -203,12 +210,16 @@ obx_int.ModelDefinition getObjectBoxModel() {
   final model = obx_int.ModelInfo(
     entities: _entities,
     lastEntityId: const obx_int.IdUid(2, 6449570897154394686),
-    lastIndexId: const obx_int.IdUid(3, 3439483460714460448),
+    lastIndexId: const obx_int.IdUid(4, 2466744999395437296),
     lastRelationId: const obx_int.IdUid(0, 0),
     lastSequenceId: const obx_int.IdUid(0, 0),
     retiredEntityUids: const [],
     retiredIndexUids: const [3439483460714460448, 909988314475417724],
-    retiredPropertyUids: const [2115870041868171310, 7881007985960797061],
+    retiredPropertyUids: const [
+      2115870041868171310,
+      7881007985960797061,
+      8241801283880827036,
+    ],
     retiredRelationUids: const [],
     modelVersion: 5,
     modelVersionParserMinimum: 5,
@@ -227,14 +238,13 @@ obx_int.ModelDefinition getObjectBoxModel() {
       objectToFB: (DeviceObx object, fb.Builder fbb) {
         final nameOffset = fbb.writeString(object.name);
         final iconOffset = fbb.writeString(object.icon);
-        final typeOffset = fbb.writeString(object.type);
-        fbb.startTable(15);
+        final typeNameOffset = fbb.writeString(object.typeName);
+        fbb.startTable(17);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, nameOffset);
         fbb.addOffset(2, iconOffset);
         fbb.addBool(3, object.enabled);
         fbb.addInt64(4, object.room.targetId);
-        fbb.addOffset(5, typeOffset);
         fbb.addInt64(7, object.tempSetpoint);
         fbb.addInt64(8, object.mode);
         fbb.addInt64(9, object.brightness);
@@ -242,6 +252,8 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addFloat64(11, object.sat);
         fbb.addFloat64(12, object.val);
         fbb.addInt64(13, object.consumption);
+        fbb.addOffset(14, typeNameOffset);
+        fbb.addInt8(15, object.typeIndex);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -254,9 +266,9 @@ obx_int.ModelDefinition getObjectBoxModel() {
           4,
           0,
         );
-        final typeParam = const fb.StringReader(
+        final typeNameParam = const fb.StringReader(
           asciiOptimization: true,
-        ).vTableGet(buffer, rootOffset, 14, '');
+        ).vTableGet(buffer, rootOffset, 32, '');
         final nameParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 6, '');
@@ -304,20 +316,27 @@ obx_int.ModelDefinition getObjectBoxModel() {
           rootOffset,
           30,
         );
-        final object = DeviceObx(
-          id: idParam,
-          type: typeParam,
-          name: nameParam,
-          icon: iconParam,
-          enabled: enabledParam,
-          tempSetpoint: tempSetpointParam,
-          mode: modeParam,
-          brightness: brightnessParam,
-          hue: hueParam,
-          sat: satParam,
-          val: valParam,
-          consumption: consumptionParam,
-        );
+        final object =
+            DeviceObx(
+                id: idParam,
+                typeName: typeNameParam,
+                name: nameParam,
+                icon: iconParam,
+                enabled: enabledParam,
+                tempSetpoint: tempSetpointParam,
+                mode: modeParam,
+                brightness: brightnessParam,
+                hue: hueParam,
+                sat: satParam,
+                val: valParam,
+                consumption: consumptionParam,
+              )
+              ..typeIndex = const fb.Int8Reader().vTableGet(
+                buffer,
+                rootOffset,
+                34,
+                0,
+              );
         object.room.targetId = const fb.Int64Reader().vTableGet(
           buffer,
           rootOffset,
@@ -436,44 +455,49 @@ class DeviceObx_ {
     _entities[0].properties[4],
   );
 
-  /// See [DeviceObx.type].
-  static final type = obx.QueryStringProperty<DeviceObx>(
-    _entities[0].properties[5],
-  );
-
   /// See [DeviceObx.tempSetpoint].
   static final tempSetpoint = obx.QueryIntegerProperty<DeviceObx>(
-    _entities[0].properties[6],
+    _entities[0].properties[5],
   );
 
   /// See [DeviceObx.mode].
   static final mode = obx.QueryIntegerProperty<DeviceObx>(
-    _entities[0].properties[7],
+    _entities[0].properties[6],
   );
 
   /// See [DeviceObx.brightness].
   static final brightness = obx.QueryIntegerProperty<DeviceObx>(
-    _entities[0].properties[8],
+    _entities[0].properties[7],
   );
 
   /// See [DeviceObx.hue].
   static final hue = obx.QueryDoubleProperty<DeviceObx>(
-    _entities[0].properties[9],
+    _entities[0].properties[8],
   );
 
   /// See [DeviceObx.sat].
   static final sat = obx.QueryDoubleProperty<DeviceObx>(
-    _entities[0].properties[10],
+    _entities[0].properties[9],
   );
 
   /// See [DeviceObx.val].
   static final val = obx.QueryDoubleProperty<DeviceObx>(
-    _entities[0].properties[11],
+    _entities[0].properties[10],
   );
 
   /// See [DeviceObx.consumption].
   static final consumption = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[11],
+  );
+
+  /// See [DeviceObx.typeName].
+  static final typeName = obx.QueryStringProperty<DeviceObx>(
     _entities[0].properties[12],
+  );
+
+  /// See [DeviceObx.typeIndex].
+  static final typeIndex = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[13],
   );
 }
 
