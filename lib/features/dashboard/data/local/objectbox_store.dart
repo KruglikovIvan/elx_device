@@ -1,34 +1,47 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter/material.dart' show WidgetsFlutterBinding;
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
 import '../../../../objectbox.g.dart';
-import '../../data/models/room_obx.dart';
+import '../models/room_obx.dart';
 import '../models/device_obx.dart';
 
 class AppObjectBox {
+  static AppObjectBox? _instance;
+
   late final Store store;
   late final Box<RoomObx> rooms;
   late final Box<DeviceObx> devices;
 
-  AppObjectBox._create(this.store) {
+  AppObjectBox._(this.store) {
     rooms = Box<RoomObx>(store);
     devices = Box<DeviceObx>(store);
   }
 
   static Future<AppObjectBox> create() async {
+    if (_instance != null) return _instance!;
+    WidgetsFlutterBinding.ensureInitialized();
     final dir = await _dbDir();
     final store = await openStore(directory: dir);
-    return AppObjectBox._create(store);
+    _instance = AppObjectBox._(store);
+    return _instance!;
   }
 
   static Future<String> _dbDir() async {
-    if (kIsWeb) throw UnsupportedError('ObjectBox unsupported on Web');
-    final appDir = await getApplicationDocumentsDirectory();
-    final dir = p.join(appDir.path, 'objectbox');
+    if (kIsWeb) {
+      throw UnsupportedError('ObjectBox is not supported on Web');
+    }
+    final supportDir = await getApplicationSupportDirectory();
+    final dir = p.join(supportDir.path, 'objectbox');
     await Directory(dir).create(recursive: true);
     return dir;
   }
 
-  Future<void> close() async => store.close();
+  Future<void> close() async {
+    store.close();
+    _instance = null;
+  }
 }

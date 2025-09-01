@@ -25,7 +25,10 @@ enum AppRoute {
   changePassword('/change-password'),
   home('/home'),
   room('/room'),
-  device('/device');
+  device('/device'),
+  stats('/stats'),
+  programs('/programs'),
+  settings('/settings');
 
   const AppRoute(this.path);
   final String path;

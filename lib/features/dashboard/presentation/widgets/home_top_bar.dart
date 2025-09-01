@@ -126,22 +126,14 @@ class HomeTopBar extends ConsumerWidget {
                       activeTrackColor: HomeColors.activeTrackColor,
                       inactiveThumbColor: HomeColors.inactiveThumbColor,
                       inactiveTrackColor: HomeColors.inactiveTrackColor,
-                      trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((states) {
-                        if (states.contains(WidgetState.selected)) {
-                          return Colors.transparent;
-                        }
-                        return Colors.transparent;
-                      }),
+                      trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
                       onChanged: (v) {
                         if (deviceId != null) deviceRepo.toggle(deviceId, v);
                       },
                       thumbIcon: WidgetStateProperty.resolveWith((states) {
                         final selected = states.contains(WidgetState.selected);
-                        return Icon(
-                          Icons.circle,
-                          size: 20,
-                          color: selected ? HomeColors.brand : HomeColors.inactiveThumbColor,
-                        );
+                        return Icon(Icons.circle, size: 20,
+                          color: selected ? HomeColors.brand : HomeColors.inactiveThumbColor,);
                       }),
                     ),
                   )

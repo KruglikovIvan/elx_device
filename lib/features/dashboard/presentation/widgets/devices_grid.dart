@@ -12,27 +12,7 @@ class DevicesGridSection {
     SliverPadding(
       padding: const EdgeInsets.fromLTRB(HomeDims.hPad, 0, HomeDims.hPad, 0),
       sliver: SliverToBoxAdapter(
-        child: Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Устройства',
-                semanticsLabel: 'Устройства',
-                style: TextStyle(
-                  color: HomeColors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0,
-                ),
-              ),
-            ),
-            IconButton(
-              onPressed: () {/* add device */},
-              icon: const Icon(Icons.add, color: HomeColors.textPrimary),
-              splashRadius: 20,
-            ),
-          ],
-        ),
+        child: _DevicesHeader(),
       ),
     ),
     devices.when(
@@ -43,7 +23,7 @@ class DevicesGridSection {
             crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: HomeDims.deviceTileH,
           ),
           itemCount: items.length,
-          itemBuilder: (_, i) => DeviceTile(item: items[i]),
+          itemBuilder: (_, i) => DeviceTile(key: ValueKey(items[i].id), item: items[i]),
         ),
       ),
       loading: () => const SliverToBoxAdapter(
@@ -60,6 +40,34 @@ class DevicesGridSection {
       ),
     ),
   ];
+}
+
+class _DevicesHeader extends StatelessWidget {
+  const _DevicesHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(
+          child: Text(
+            'Устройства',
+            semanticsLabel: 'Устройства',
+            style: TextStyle(
+              color: HomeColors.textPrimary,
+              fontSize: 20, fontWeight: FontWeight.w500, letterSpacing: 0,
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: () {/* add device */},
+          icon: const Icon(Icons.add, color: HomeColors.textPrimary),
+          splashRadius: 20,
+          tooltip: 'Добавить устройство',
+        ),
+      ],
+    );
+  }
 }
 
 class DeviceTile extends ConsumerWidget {
@@ -91,59 +99,49 @@ class DeviceTile extends ConsumerWidget {
                 children: [
                   SvgPicture.asset(
                     item.icon,
-                    width: 26,
-                    height: 26,
+                    width: 26, height: 26,
                     colorFilter: ColorFilter.mode(icColor, BlendMode.srcIn),
+                    semanticsLabel: item.type,
                   ),
                   const Spacer(),
-                  Transform.scale(
-                    scale: 0.9,
-                    child: Switch.adaptive(
-                      value: on,
-                      activeThumbColor: HomeColors.brand,
-                      activeTrackColor: HomeColors.activeTrackColor,
-                      inactiveThumbColor: HomeColors.inactiveThumbColor,
-                      inactiveTrackColor: HomeColors.inactiveTrackColor,
-                      trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((states) {
-                        if (states.contains(WidgetState.selected)) {
-                          return Colors.transparent;
-                        }
-                        return Colors.transparent;
-                      }),
-                      onChanged: (v) => repo.toggle(item.id, v),
-                      thumbIcon: WidgetStateProperty.resolveWith((states) {
-                        final selected = states.contains(WidgetState.selected);
-                        return Icon(
-                          Icons.circle,
-                          size: 20,
-                          color: selected ? HomeColors.brand : HomeColors.inactiveThumbColor,
-                        );
-                      }),
+                  Tooltip(
+                    message: on ? 'Выключить' : 'Включить',
+                    child: Transform.scale(
+                      scale: 0.9,
+                      child: Switch.adaptive(
+                        value: on,
+                        activeThumbColor: HomeColors.brand,
+                        activeTrackColor: HomeColors.activeTrackColor,
+                        inactiveThumbColor: HomeColors.inactiveThumbColor,
+                        inactiveTrackColor: HomeColors.inactiveTrackColor,
+                        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+                        onChanged: (v) => repo.toggle(item.id, v),
+                        thumbIcon: WidgetStateProperty.resolveWith((states) {
+                          final selected = states.contains(WidgetState.selected);
+                          return Icon(
+                            Icons.circle, size: 20,
+                            color: selected ? HomeColors.brand : HomeColors.inactiveThumbColor,
+                          );
+                        }),
+                      ),
                     ),
-                  ),
+                  )
                 ],
               ),
               const Spacer(),
               Text(
                 item.type,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: HomeColors.textPrimary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16,
-                  letterSpacing: 0,
+                  color: HomeColors.textPrimary, fontWeight: FontWeight.w500, fontSize: 16, letterSpacing: 0,
                 ),
               ),
               Text(
                 item.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: HomeColors.textPrimary.withValues(alpha: 0.6),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0,
+                  fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: 0,
                 ),
               ),
             ],

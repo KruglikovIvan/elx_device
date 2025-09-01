@@ -23,7 +23,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(1, 2149858817525486410),
     name: 'DeviceObx',
-    lastPropertyId: const obx_int.IdUid(13, 970614067835425878),
+    lastPropertyId: const obx_int.IdUid(14, 9222623616950394827),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -98,6 +98,12 @@ final _entities = <obx_int.ModelEntity>[
         id: const obx_int.IdUid(13, 970614067835425878),
         name: 'val',
         type: 8,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(14, 9222623616950394827),
+        name: 'consumption',
+        type: 6,
         flags: 0,
       ),
     ],
@@ -210,7 +216,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final nameOffset = fbb.writeString(object.name);
         final iconOffset = fbb.writeString(object.icon);
         final typeOffset = fbb.writeString(object.type);
-        fbb.startTable(14);
+        fbb.startTable(15);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, nameOffset);
         fbb.addOffset(2, iconOffset);
@@ -223,6 +229,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addFloat64(10, object.hue);
         fbb.addFloat64(11, object.sat);
         fbb.addFloat64(12, object.val);
+        fbb.addInt64(13, object.consumption);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -280,6 +287,11 @@ obx_int.ModelDefinition getObjectBoxModel() {
           rootOffset,
           28,
         );
+        final consumptionParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          30,
+        );
         final object = DeviceObx(
           id: idParam,
           type: typeParam,
@@ -292,6 +304,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
           hue: hueParam,
           sat: satParam,
           val: valParam,
+          consumption: consumptionParam,
         );
         object.room.targetId = const fb.Int64Reader().vTableGet(
           buffer,
@@ -430,6 +443,11 @@ class DeviceObx_ {
   /// See [DeviceObx.val].
   static final val = obx.QueryDoubleProperty<DeviceObx>(
     _entities[0].properties[11],
+  );
+
+  /// See [DeviceObx.consumption].
+  static final consumption = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[12],
   );
 }
 

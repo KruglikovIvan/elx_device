@@ -15,7 +15,7 @@ class HomeScreen extends ConsumerWidget {
     final cfg = ref.watch(topBarConfigProvider);
 
     final devicesAsync = (cfg.mode == ScreenMode.room)
-        ? ref.watch(devicesByRoomIdProvider(ref.watch(currentRoomIdProvider)!))
+        ? ref.watch(devicesByRoomIdProvider(ref.watch(currentRoomIdProvider)))
         : ref.watch(devicesAllProvider);
 
     return HomeScaffold(

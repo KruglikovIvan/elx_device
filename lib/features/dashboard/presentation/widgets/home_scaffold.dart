@@ -26,12 +26,13 @@ class HomeScaffold extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: HomeColors.bg,
         bottomNavigationBar: (cfg.mode == ScreenMode.device) ? null : const HomeBottomBar(currentIndex: 0),
+        extendBody: cfg.mode == ScreenMode.device,
         body: SafeArea(
           top: false,
           bottom: true,
           child: Column(
             children: [
-              HomeTopBar(),
+              Semantics(header: true, child: HomeTopBar()),
               body,
             ],
           ),

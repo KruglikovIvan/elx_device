@@ -1,5 +1,4 @@
 import 'package:objectbox/objectbox.dart';
-
 import 'device_obx.dart';
 
 @Entity()

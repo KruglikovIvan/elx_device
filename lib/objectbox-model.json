@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:2149858817525486410",
-      "lastPropertyId": "13:970614067835425878",
+      "lastPropertyId": "14:9222623616950394827",
       "name": "DeviceObx",
       "properties": [
         {
@@ -71,6 +71,11 @@
           "id": "13:970614067835425878",
           "name": "val",
           "type": 8
+        },
+        {
+          "id": "14:9222623616950394827",
+          "name": "consumption",
+          "type": 6
         }
       ],
       "relations": []

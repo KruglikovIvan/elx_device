@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../objectbox.g.dart';
 import '../../data/local/objectbox_store.dart';
 import '../../data/models/device_obx.dart';
@@ -17,24 +16,23 @@ final devicesBoxProvider = Provider<Box<DeviceObx>>((ref) => ref.watch(objectBox
 final seedProvider = FutureProvider<void>((ref) async {
   final obx = await ref.watch(objectBoxProvider.future);
   if (obx.rooms.isEmpty()) {
-    final kitchen = RoomObx(title: 'Спальня', subtitle: '3 устройства', image: 'assets/images/rooms/bedroom.jpg');
-    final bath    = RoomObx(title: 'Ванная', subtitle: '3 устройстваа', image: 'assets/images/rooms/bathroom.jpg');
-    final living  = RoomObx(title: 'Кухня', subtitle: '3 устройства', image: 'assets/images/rooms/kitchen.jpg');
+    final bedroom  = RoomObx(title: 'Спальня', subtitle: '3 устройства', image: 'assets/images/rooms/bedroom.jpg');
+    final bathroom = RoomObx(title: 'Ванная', subtitle: '3 устройстваа', image: 'assets/images/rooms/bathroom.jpg');
+    final kitchen  = RoomObx(title: 'Кухня', subtitle: '3 устройства', image: 'assets/images/rooms/kitchen.jpg');
 
-    obx.rooms.putMany([kitchen, bath, living]);
+    obx.rooms.putMany([bedroom, bathroom, kitchen]);
 
-    final d1 = DeviceObx(type: 'Освещение', name: 'Philips hue', icon: 'assets/icons/lamp_icon.svg', enabled: true)..room.target = kitchen;
-    final d2 = DeviceObx(type: 'Кондиционер', name: 'LG I12CGH', icon: 'assets/icons/air_conditioner_icon.svg')..room.target = kitchen;
-    final d3 = DeviceObx(type: 'Очиститель воздуха', name: 'Xiaomi', icon: 'assets/icons/air_purifier_icon.svg', enabled: true)..room.target = living;
+    final d1 = DeviceObx(type: 'Освещение', name: 'Philips hue', icon: 'assets/icons/lamp_icon.svg', enabled: true)..room.target = bedroom;
+    final d2 = DeviceObx(type: 'Кондиционер', name: 'LG I12CGH', icon: 'assets/icons/air_conditioner_icon.svg')..room.target = bedroom;
+    final d3 = DeviceObx(type: 'Очиститель воздуха', name: 'Xiaomi', icon: 'assets/icons/air_purifier_icon.svg', enabled: true)..room.target = kitchen;
     obx.devices.putMany([d1, d2, d3]);
   }
 });
 
 abstract class RoomsRepo {
   Future<RoomObx?> get(int id);
-  Stream<RoomObx?> watch(int id);
-  Stream<List<RoomObx>> watchAll();
   Stream<RoomObx?> watchById(int roomId);
+  Stream<List<RoomObx>> watchAll();
 }
 
 class RoomsRepoImpl implements RoomsRepo {
@@ -45,17 +43,14 @@ class RoomsRepoImpl implements RoomsRepo {
   Future<RoomObx?> get(int id) async => _rooms.get(id);
 
   @override
-  Stream<RoomObx?> watch(int id) =>
-      _rooms.query(RoomObx_.id.equals(id)).watch(triggerImmediately: true)
+  Stream<RoomObx?> watchById(int roomId) =>
+      _rooms.query(RoomObx_.id.equals(roomId))
+          .watch(triggerImmediately: true)
           .map((q) => q.findFirst());
 
   @override
   Stream<List<RoomObx>> watchAll() =>
       _rooms.query().watch(triggerImmediately: true).map((q) => q.find());
-
-  @override
-  Stream<RoomObx?> watchById(int roomId) =>
-      _rooms.query(RoomObx_.id.equals(roomId)).watch(triggerImmediately: true).map((q) => q.findFirst());
 }
 
 final roomsRepoProvider = Provider<RoomsRepo>((ref) {
@@ -81,7 +76,9 @@ class DevicesRepoImpl implements DevicesRepo {
 
   @override
   Stream<DeviceObx?> watchById(int deviceId) =>
-      _devices.query(DeviceObx_.id.equals(deviceId)).watch(triggerImmediately: true).map((q) => q.findFirst());
+      _devices.query(DeviceObx_.id.equals(deviceId))
+          .watch(triggerImmediately: true)
+          .map((q) => q.findFirst());
 
   @override
   Stream<List<DeviceObx>> watchByRoomId(int roomId) =>
@@ -99,7 +96,7 @@ class DevicesRepoImpl implements DevicesRepo {
 
   @override
   Future<void> updatePartial(int deviceId, void Function(DeviceObx d) apply) async {
-    final d = _devices.query(DeviceObx_.id.equals(deviceId)).build().findFirst();
+    final d = _devices.get(deviceId);
     if (d == null) return;
     apply(d);
     _devices.put(d);

@@ -1,3 +1,4 @@
+import 'package:elx_device/app/router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -16,7 +17,7 @@ class HomeBottomBar extends StatelessWidget {
         top: false,
         child: NavigationBarTheme(
           data: NavigationBarThemeData(
-            indicatorColor: Colors.transparent, // без цветной «пилюли»
+            indicatorColor: Colors.transparent,
             iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
               final selected = states.contains(WidgetState.selected);
               return IconThemeData(
@@ -40,10 +41,10 @@ class HomeBottomBar extends StatelessWidget {
             selectedIndex: currentIndex,
             onDestinationSelected: (i) {
               switch (i) {
-                case 0: context.go('/home'); break;
-                case 1: context.go('/stats'); break;
-                case 2: context.go('/programs'); break;
-                case 3: context.go('/settings'); break;
+                case 0: context.goNamed(AppRoute.home.name); break;
+                case 1: context.goNamed(AppRoute.stats.name); break;
+                case 2: context.goNamed(AppRoute.programs.name); break;
+                case 3: context.goNamed(AppRoute.settings.name); break;
               }
             },
             destinations: const [

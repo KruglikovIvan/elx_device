@@ -80,26 +80,29 @@ class RoomCard extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 child: Align(
                   alignment: Alignment.bottomLeft,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(room.title,
-                          style: const TextStyle(
-                            color: HomeColors.textPrimary,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                            letterSpacing: 0,
-                          )),
-                      Text(room.subtitle,
-                          style: TextStyle(
-                            color: HomeColors.textPrimary.withValues(alpha: 0.8),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: 0,
-                          )),
-                    ],
-                  ),
+                  child: Semantics(
+                    label: '${room.title}. ${room.subtitle}',
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(room.title,
+                            style: const TextStyle(
+                              color: HomeColors.textPrimary,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                              letterSpacing: 0,
+                            )),
+                        Text(room.subtitle,
+                            style: TextStyle(
+                              color: HomeColors.textPrimary.withValues(alpha: 0.8),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: 0,
+                            )),
+                      ],
+                    ),
+                  )
                 ),
               ),
             ],

@@ -13,6 +13,7 @@ class DeviceObx {
     this.mode,
     this.brightness,
     this.hue, this.sat, this.val,
+    this.consumption,
   });
 
   @Id()
@@ -32,4 +33,6 @@ class DeviceObx {
   double? hue;
   double? sat;
   double? val;
+
+  int? consumption;
 }
