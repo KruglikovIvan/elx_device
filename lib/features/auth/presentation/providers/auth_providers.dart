@@ -1,11 +1,11 @@
+import 'package:elx_device/core/security/secure_credentials_store.dart';
 import 'package:elx_device/features/auth/data/debug_auth_providers.dart';
-import 'package:elx_device/features/auth/data/debug_credentials_providers.dart';
-import 'package:elx_device/features/auth/data/debug_credentials_store.dart';
 import 'package:elx_device/features/auth/data/prod_auth_providers.dart';
 import 'package:elx_device/features/auth/data/session_manager.dart';
 import 'package:elx_device/features/auth/domain/auth_repository.dart';
 import 'package:elx_device/features/auth/domain/auth_result.dart';
 import 'package:elx_device/features/auth/presentation/providers/auth_mode_provider.dart';
+import 'package:elx_device/features/mqtt/mqtt_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -23,15 +23,15 @@ final signInUsecaseProvider = Provider<_SignInUsecase>((ref) {
     AuthMode.login => ref.watch(debugAuthRepoProvider),
   };
   final session = ref.watch(sessionManagerProvider);
-  final debugCreds = ref.watch(debugCredentialsStoreProvider);
-  return _SignInUsecase(repo, session, debugCreds);
+  final secureCreds = ref.watch(secureStoreProvider);
+  return _SignInUsecase(repo, session, secureCreds);
 });
 
 class _SignInUsecase {
-  _SignInUsecase(this._repo, this._session, this._debugCreds);
+  _SignInUsecase(this._repo, this._session, this._secureCreds);
   final AuthRepository _repo;
   final SessionManager _session;
-  final DebugCredentialsStore _debugCreds;
+  final SecureCredentialsStore _secureCreds;
 
   Future<AuthResult> byEmail({required String email, required String password}) async {
     final r = await _repo.signInWithEmail(email: email, password: password);
@@ -44,9 +44,9 @@ class _SignInUsecase {
     if (r.ok) {
       await _session.saveAuth(authed: true, token: r.token);
       if (kDebugMode) {
-        await _debugCreds.save(login: login, password: password);
+        await _secureCreds.write(MqttCredentials(username: login, password: password));
       } else {
-        await _debugCreds.clear();
+        await _secureCreds.clear();
       }
     }
     return r;
@@ -66,7 +66,7 @@ final isAuthedProvider = Provider<bool>((ref) {
 final signOutUsecaseProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     await ref.read(sessionManagerProvider).clear();
-    if (kDebugMode) await ref.read(debugCredentialsStoreProvider).clear();
+    if (kDebugMode) await ref.read(secureStoreProvider).clear();
     ref.read(authStateProvider.notifier).state = false;
   };
 });

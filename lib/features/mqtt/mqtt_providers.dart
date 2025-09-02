@@ -1,8 +1,10 @@
 import 'package:elx_device/core/config/build_env.dart';
 import 'package:elx_device/core/security/secure_credentials_store.dart';
 import 'package:elx_device/features/auth/presentation/providers/auth_providers.dart';
+import 'package:elx_device/features/dashboard/presentation/state/obx_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/mqtt/mqtt_service.dart';
+import 'config_api.dart';
 import 'mqtt_repo.dart';
 
 final mqttNamespaceProvider = Provider<String>((_) => BuildEnv.mqttNamespace);
@@ -48,10 +50,19 @@ final mqttServiceProvider = FutureProvider<MqttService>((ref) async {
 });
 
 final mqttRepoProvider = FutureProvider<MqttRepo>((ref) async {
-  final svc = await ref.watch(mqttServiceProvider.future);
-  final ns = ref.read(mqttNamespaceProvider);
-  final repo = MqttRepo(svc, ns);
+  final svc  = await ref.watch(mqttServiceProvider.future);
+  final ns   = ref.read(mqttNamespaceProvider);
+  final store= ref.read(storeProvider);
+  final repo = MqttRepo(svc, ns, store: store);
   await repo.start();
   ref.onDispose(repo.dispose);
   return repo;
+});
+
+final mqttConfigApiProvider = FutureProvider<MqttConfigApi>((ref) async {
+  final repo  = await ref.watch(mqttRepoProvider.future);
+  final svc   = await ref.watch(mqttServiceProvider.future);
+  final ns    = ref.read(mqttNamespaceProvider);
+  final api   = MqttConfigApi(svc, ns, ref.read(storeProvider), repo.controllersJson$, repo.widgetsJson$);
+  return api;
 });

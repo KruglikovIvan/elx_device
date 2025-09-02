@@ -1,5 +1,5 @@
 import 'dart:math';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class MqttCredentials {
@@ -18,8 +18,9 @@ class SecureCredentialsStore {
       : _storage = storage ?? const FlutterSecureStorage();
 
   Future<MqttCredentials?> read() async {
-    final u = await _storage.read(key: _kUser);
-    final p = await _storage.read(key: _kPass);
+    final u = await _storage.read(key: _kUser, aOptions: _androidOpts(), iOptions: _iosOpts());
+    final p = await _storage.read(key: _kPass, aOptions: _androidOpts(), iOptions: _iosOpts());
+    debugPrint('[MQTT][creds][read] user=${u?.isNotEmpty == true ? u : "null"} pass=${p?.isNotEmpty == true ? "***" : "null"}');
     if (u == null || p == null || u.isEmpty || p.isEmpty) return null;
     return MqttCredentials(username: u, password: p);
   }
@@ -35,6 +36,12 @@ class SecureCredentialsStore {
     final id = '$prefix${_randId(22)}';
     await _storage.write(key: _kClientId, value: id, aOptions: _androidOpts(), iOptions: _iosOpts());
     return id;
+  }
+
+  Future<void> clear() async {
+    await _storage.delete(key: _kUser);
+    await _storage.delete(key: _kPass);
+    await _storage.delete(key: _kClientId);
   }
 
   String _randId(int len) {

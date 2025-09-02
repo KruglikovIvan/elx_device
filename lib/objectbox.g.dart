@@ -15,6 +15,8 @@ import 'package:objectbox/objectbox.dart' as obx;
 import 'package:objectbox_flutter_libs/objectbox_flutter_libs.dart';
 
 import 'features/dashboard/data/models/device_obx.dart';
+import 'features/dashboard/data/models/device_shadow_obx.dart';
+import 'features/dashboard/data/models/pending_command_obx.dart';
 import 'features/dashboard/data/models/room_obx.dart';
 
 export 'package:objectbox/objectbox.dart'; // so that callers only have to import this file
@@ -23,7 +25,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(1, 2149858817525486410),
     name: 'DeviceObx',
-    lastPropertyId: const obx_int.IdUid(16, 1230559031250652508),
+    lastPropertyId: const obx_int.IdUid(26, 4259916529262341083),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -36,7 +38,8 @@ final _entities = <obx_int.ModelEntity>[
         id: const obx_int.IdUid(2, 3266129238329107346),
         name: 'name',
         type: 9,
-        flags: 0,
+        flags: 2048,
+        indexId: const obx_int.IdUid(7, 4420464389905406303),
       ),
       obx_int.ModelProperty(
         id: const obx_int.IdUid(3, 6149592692659938701),
@@ -55,7 +58,7 @@ final _entities = <obx_int.ModelEntity>[
         name: 'roomId',
         type: 11,
         flags: 520,
-        indexId: const obx_int.IdUid(1, 7185445886523658948),
+        indexId: const obx_int.IdUid(13, 3906014030643939032),
         relationTarget: 'RoomObx',
       ),
       obx_int.ModelProperty(
@@ -101,17 +104,76 @@ final _entities = <obx_int.ModelEntity>[
         flags: 0,
       ),
       obx_int.ModelProperty(
-        id: const obx_int.IdUid(15, 8908652670301101689),
-        name: 'typeName',
-        type: 9,
-        flags: 0,
-      ),
-      obx_int.ModelProperty(
         id: const obx_int.IdUid(16, 1230559031250652508),
         name: 'typeIndex',
         type: 2,
         flags: 8,
         indexId: const obx_int.IdUid(4, 2466744999395437296),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(17, 8723307325540928404),
+        name: 'deviceId',
+        type: 9,
+        flags: 2048,
+        indexId: const obx_int.IdUid(5, 3651397237247649915),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(18, 8191215022565779604),
+        name: 'widgetId',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(19, 1450845619469174655),
+        name: 'capabilities',
+        type: 3,
+        flags: 8,
+        indexId: const obx_int.IdUid(6, 7943066418712286894),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(20, 5738474034598138989),
+        name: 'typeLabel',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(21, 2293855285629450757),
+        name: 'online',
+        type: 1,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(22, 5752265488077205731),
+        name: 'configTsMillis',
+        type: 6,
+        flags: 8,
+        indexId: const obx_int.IdUid(9, 6084391179956887210),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(23, 6571531602529443943),
+        name: 'stateTsMillis',
+        type: 6,
+        flags: 8,
+        indexId: const obx_int.IdUid(10, 5179689591402066625),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(24, 7243819140502889456),
+        name: 'lastSeenMillis',
+        type: 6,
+        flags: 8,
+        indexId: const obx_int.IdUid(11, 1572968080923978222),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(25, 6158248696835192252),
+        name: 'stateSeq',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(26, 4259916529262341083),
+        name: 'stateEtag',
+        type: 9,
+        flags: 0,
       ),
     ],
     relations: <obx_int.ModelRelation>[],
@@ -169,6 +231,146 @@ final _entities = <obx_int.ModelEntity>[
       ),
     ],
   ),
+  obx_int.ModelEntity(
+    id: const obx_int.IdUid(3, 6186289808378034099),
+    name: 'DeviceShadowObx',
+    lastPropertyId: const obx_int.IdUid(6, 1836817606228634712),
+    flags: 0,
+    properties: <obx_int.ModelProperty>[
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(1, 2456912353713239026),
+        name: 'dbid',
+        type: 6,
+        flags: 1,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(2, 6093133120769852866),
+        name: 'deviceId',
+        type: 9,
+        flags: 2048,
+        indexId: const obx_int.IdUid(14, 143720280918286880),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(3, 977863384207190881),
+        name: 'rawStateJson',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(4, 5003476253804565743),
+        name: 'tsMillis',
+        type: 6,
+        flags: 8,
+        indexId: const obx_int.IdUid(15, 2567361764947332750),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(5, 2023339756382265658),
+        name: 'seq',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(6, 1836817606228634712),
+        name: 'etag',
+        type: 9,
+        flags: 0,
+      ),
+    ],
+    relations: <obx_int.ModelRelation>[],
+    backlinks: <obx_int.ModelBacklink>[],
+  ),
+  obx_int.ModelEntity(
+    id: const obx_int.IdUid(4, 4180813736661139309),
+    name: 'PendingCommandObx',
+    lastPropertyId: const obx_int.IdUid(13, 4187710617500736487),
+    flags: 0,
+    properties: <obx_int.ModelProperty>[
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(1, 2021457187842900596),
+        name: 'id',
+        type: 6,
+        flags: 1,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(2, 2401649192269020036),
+        name: 'cmdId',
+        type: 9,
+        flags: 2048,
+        indexId: const obx_int.IdUid(16, 3101614161045347503),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(3, 7433132641122350502),
+        name: 'deviceId',
+        type: 9,
+        flags: 2048,
+        indexId: const obx_int.IdUid(17, 4754126264513702725),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(4, 6700114716650604566),
+        name: 'topic',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(5, 3253174909404486689),
+        name: 'payloadJson',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(6, 7439623562935506084),
+        name: 'qos',
+        type: 2,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(7, 593455614293021957),
+        name: 'statusIndex',
+        type: 2,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(8, 1057556852791412434),
+        name: 'error',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(9, 5927498977539151457),
+        name: 'createdAt',
+        type: 6,
+        flags: 8,
+        indexId: const obx_int.IdUid(18, 8372465235332176510),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(10, 4994939647903782423),
+        name: 'sentAt',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(11, 6068215112072278689),
+        name: 'completedAt',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(12, 1437740794361845064),
+        name: 'attempts',
+        type: 6,
+        flags: 8,
+        indexId: const obx_int.IdUid(19, 8485065192733145914),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(13, 4187710617500736487),
+        name: 'backoffMs',
+        type: 6,
+        flags: 0,
+      ),
+    ],
+    relations: <obx_int.ModelRelation>[],
+    backlinks: <obx_int.ModelBacklink>[],
+  ),
 ];
 
 /// Shortcut for [obx.Store.new] that passes [getObjectBoxModel] and for Flutter
@@ -209,16 +411,23 @@ Future<obx.Store> openStore({
 obx_int.ModelDefinition getObjectBoxModel() {
   final model = obx_int.ModelInfo(
     entities: _entities,
-    lastEntityId: const obx_int.IdUid(2, 6449570897154394686),
-    lastIndexId: const obx_int.IdUid(4, 2466744999395437296),
+    lastEntityId: const obx_int.IdUid(4, 4180813736661139309),
+    lastIndexId: const obx_int.IdUid(19, 8485065192733145914),
     lastRelationId: const obx_int.IdUid(0, 0),
     lastSequenceId: const obx_int.IdUid(0, 0),
     retiredEntityUids: const [],
-    retiredIndexUids: const [3439483460714460448, 909988314475417724],
+    retiredIndexUids: const [
+      3439483460714460448,
+      909988314475417724,
+      7185445886523658948,
+      154185656256807624,
+      5708329937147123048,
+    ],
     retiredPropertyUids: const [
       2115870041868171310,
       7881007985960797061,
       8241801283880827036,
+      8908652670301101689,
     ],
     retiredRelationUids: const [],
     modelVersion: 5,
@@ -238,8 +447,15 @@ obx_int.ModelDefinition getObjectBoxModel() {
       objectToFB: (DeviceObx object, fb.Builder fbb) {
         final nameOffset = fbb.writeString(object.name);
         final iconOffset = fbb.writeString(object.icon);
-        final typeNameOffset = fbb.writeString(object.typeName);
-        fbb.startTable(17);
+        final deviceIdOffset = fbb.writeString(object.deviceId);
+        final widgetIdOffset = object.widgetId == null
+            ? null
+            : fbb.writeString(object.widgetId!);
+        final typeLabelOffset = fbb.writeString(object.typeLabel);
+        final stateEtagOffset = object.stateEtag == null
+            ? null
+            : fbb.writeString(object.stateEtag!);
+        fbb.startTable(27);
         fbb.addInt64(0, object.id);
         fbb.addOffset(1, nameOffset);
         fbb.addOffset(2, iconOffset);
@@ -252,8 +468,17 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addFloat64(11, object.sat);
         fbb.addFloat64(12, object.val);
         fbb.addInt64(13, object.consumption);
-        fbb.addOffset(14, typeNameOffset);
         fbb.addInt8(15, object.typeIndex);
+        fbb.addOffset(16, deviceIdOffset);
+        fbb.addOffset(17, widgetIdOffset);
+        fbb.addInt16(18, object.capabilities);
+        fbb.addOffset(19, typeLabelOffset);
+        fbb.addBool(20, object.online);
+        fbb.addInt64(21, object.configTsMillis);
+        fbb.addInt64(22, object.stateTsMillis);
+        fbb.addInt64(23, object.lastSeenMillis);
+        fbb.addInt64(24, object.stateSeq);
+        fbb.addOffset(25, stateEtagOffset);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -266,30 +491,38 @@ obx_int.ModelDefinition getObjectBoxModel() {
           4,
           0,
         );
-        final typeNameParam = const fb.StringReader(
+        final deviceIdParam = const fb.StringReader(
           asciiOptimization: true,
-        ).vTableGet(buffer, rootOffset, 32, '');
+        ).vTableGet(buffer, rootOffset, 36, '');
+        final widgetIdParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 38);
+        final typeIndexParam = const fb.Int8Reader().vTableGet(
+          buffer,
+          rootOffset,
+          34,
+          0,
+        );
+        final capabilitiesParam = const fb.Int16Reader().vTableGet(
+          buffer,
+          rootOffset,
+          40,
+          0,
+        );
         final nameParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 6, '');
         final iconParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGet(buffer, rootOffset, 8, '');
+        final typeLabelParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 42, '');
         final enabledParam = const fb.BoolReader().vTableGet(
           buffer,
           rootOffset,
           10,
           false,
-        );
-        final tempSetpointParam = const fb.Int64Reader().vTableGetNullable(
-          buffer,
-          rootOffset,
-          18,
-        );
-        final modeParam = const fb.Int64Reader().vTableGetNullable(
-          buffer,
-          rootOffset,
-          20,
         );
         final brightnessParam = const fb.Int64Reader().vTableGetNullable(
           buffer,
@@ -311,32 +544,74 @@ obx_int.ModelDefinition getObjectBoxModel() {
           rootOffset,
           28,
         );
+        final tempSetpointParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          18,
+        );
+        final modeParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          20,
+        );
         final consumptionParam = const fb.Int64Reader().vTableGetNullable(
           buffer,
           rootOffset,
           30,
         );
-        final object =
-            DeviceObx(
-                id: idParam,
-                typeName: typeNameParam,
-                name: nameParam,
-                icon: iconParam,
-                enabled: enabledParam,
-                tempSetpoint: tempSetpointParam,
-                mode: modeParam,
-                brightness: brightnessParam,
-                hue: hueParam,
-                sat: satParam,
-                val: valParam,
-                consumption: consumptionParam,
-              )
-              ..typeIndex = const fb.Int8Reader().vTableGet(
-                buffer,
-                rootOffset,
-                34,
-                0,
-              );
+        final onlineParam = const fb.BoolReader().vTableGet(
+          buffer,
+          rootOffset,
+          44,
+          false,
+        );
+        final configTsMillisParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          46,
+        );
+        final stateTsMillisParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          48,
+        );
+        final lastSeenMillisParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          50,
+        );
+        final stateSeqParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          52,
+        );
+        final stateEtagParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 54);
+        final object = DeviceObx(
+          id: idParam,
+          deviceId: deviceIdParam,
+          widgetId: widgetIdParam,
+          typeIndex: typeIndexParam,
+          capabilities: capabilitiesParam,
+          name: nameParam,
+          icon: iconParam,
+          typeLabel: typeLabelParam,
+          enabled: enabledParam,
+          brightness: brightnessParam,
+          hue: hueParam,
+          sat: satParam,
+          val: valParam,
+          tempSetpoint: tempSetpointParam,
+          mode: modeParam,
+          consumption: consumptionParam,
+          online: onlineParam,
+          configTsMillis: configTsMillisParam,
+          stateTsMillis: stateTsMillisParam,
+          lastSeenMillis: lastSeenMillisParam,
+          stateSeq: stateSeqParam,
+          stateEtag: stateEtagParam,
+        );
         object.room.targetId = const fb.Int64Reader().vTableGet(
           buffer,
           rootOffset,
@@ -423,6 +698,173 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object;
       },
     ),
+    DeviceShadowObx: obx_int.EntityDefinition<DeviceShadowObx>(
+      model: _entities[2],
+      toOneRelations: (DeviceShadowObx object) => [],
+      toManyRelations: (DeviceShadowObx object) => {},
+      getId: (DeviceShadowObx object) => object.dbid,
+      setId: (DeviceShadowObx object, int id) {
+        object.dbid = id;
+      },
+      objectToFB: (DeviceShadowObx object, fb.Builder fbb) {
+        final deviceIdOffset = fbb.writeString(object.deviceId);
+        final rawStateJsonOffset = fbb.writeString(object.rawStateJson);
+        final etagOffset = object.etag == null
+            ? null
+            : fbb.writeString(object.etag!);
+        fbb.startTable(7);
+        fbb.addInt64(0, object.dbid);
+        fbb.addOffset(1, deviceIdOffset);
+        fbb.addOffset(2, rawStateJsonOffset);
+        fbb.addInt64(3, object.tsMillis);
+        fbb.addInt64(4, object.seq);
+        fbb.addOffset(5, etagOffset);
+        fbb.finish(fbb.endTable());
+        return object.dbid;
+      },
+      objectFromFB: (obx.Store store, ByteData fbData) {
+        final buffer = fb.BufferContext(fbData);
+        final rootOffset = buffer.derefObject(0);
+        final deviceIdParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final rawStateJsonParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 8, '');
+        final tsMillisParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          10,
+          0,
+        );
+        final seqParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          12,
+        );
+        final etagParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 14);
+        final object = DeviceShadowObx(
+          deviceId: deviceIdParam,
+          rawStateJson: rawStateJsonParam,
+          tsMillis: tsMillisParam,
+          seq: seqParam,
+          etag: etagParam,
+        )..dbid = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+
+        return object;
+      },
+    ),
+    PendingCommandObx: obx_int.EntityDefinition<PendingCommandObx>(
+      model: _entities[3],
+      toOneRelations: (PendingCommandObx object) => [],
+      toManyRelations: (PendingCommandObx object) => {},
+      getId: (PendingCommandObx object) => object.id,
+      setId: (PendingCommandObx object, int id) {
+        object.id = id;
+      },
+      objectToFB: (PendingCommandObx object, fb.Builder fbb) {
+        final cmdIdOffset = fbb.writeString(object.cmdId);
+        final deviceIdOffset = fbb.writeString(object.deviceId);
+        final topicOffset = fbb.writeString(object.topic);
+        final payloadJsonOffset = fbb.writeString(object.payloadJson);
+        final errorOffset = object.error == null
+            ? null
+            : fbb.writeString(object.error!);
+        fbb.startTable(14);
+        fbb.addInt64(0, object.id);
+        fbb.addOffset(1, cmdIdOffset);
+        fbb.addOffset(2, deviceIdOffset);
+        fbb.addOffset(3, topicOffset);
+        fbb.addOffset(4, payloadJsonOffset);
+        fbb.addInt8(5, object.qos);
+        fbb.addInt8(6, object.statusIndex);
+        fbb.addOffset(7, errorOffset);
+        fbb.addInt64(8, object.createdAt);
+        fbb.addInt64(9, object.sentAt);
+        fbb.addInt64(10, object.completedAt);
+        fbb.addInt64(11, object.attempts);
+        fbb.addInt64(12, object.backoffMs);
+        fbb.finish(fbb.endTable());
+        return object.id;
+      },
+      objectFromFB: (obx.Store store, ByteData fbData) {
+        final buffer = fb.BufferContext(fbData);
+        final rootOffset = buffer.derefObject(0);
+        final cmdIdParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final deviceIdParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 8, '');
+        final topicParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 10, '');
+        final payloadJsonParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 12, '');
+        final qosParam = const fb.Int8Reader().vTableGet(
+          buffer,
+          rootOffset,
+          14,
+          0,
+        );
+        final createdAtParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          20,
+          0,
+        );
+        final sentAtParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          22,
+        );
+        final completedAtParam = const fb.Int64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          24,
+        );
+        final statusIndexParam = const fb.Int8Reader().vTableGet(
+          buffer,
+          rootOffset,
+          16,
+          0,
+        );
+        final errorParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 18);
+        final attemptsParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          26,
+          0,
+        );
+        final backoffMsParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          28,
+          0,
+        );
+        final object = PendingCommandObx(
+          cmdId: cmdIdParam,
+          deviceId: deviceIdParam,
+          topic: topicParam,
+          payloadJson: payloadJsonParam,
+          qos: qosParam,
+          createdAt: createdAtParam,
+          sentAt: sentAtParam,
+          completedAt: completedAtParam,
+          statusIndex: statusIndexParam,
+          error: errorParam,
+          attempts: attemptsParam,
+          backoffMs: backoffMsParam,
+        )..id = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+
+        return object;
+      },
+    ),
   };
 
   return obx_int.ModelDefinition(model, bindings);
@@ -490,14 +932,59 @@ class DeviceObx_ {
     _entities[0].properties[11],
   );
 
-  /// See [DeviceObx.typeName].
-  static final typeName = obx.QueryStringProperty<DeviceObx>(
+  /// See [DeviceObx.typeIndex].
+  static final typeIndex = obx.QueryIntegerProperty<DeviceObx>(
     _entities[0].properties[12],
   );
 
-  /// See [DeviceObx.typeIndex].
-  static final typeIndex = obx.QueryIntegerProperty<DeviceObx>(
+  /// See [DeviceObx.deviceId].
+  static final deviceId = obx.QueryStringProperty<DeviceObx>(
     _entities[0].properties[13],
+  );
+
+  /// See [DeviceObx.widgetId].
+  static final widgetId = obx.QueryStringProperty<DeviceObx>(
+    _entities[0].properties[14],
+  );
+
+  /// See [DeviceObx.capabilities].
+  static final capabilities = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[15],
+  );
+
+  /// See [DeviceObx.typeLabel].
+  static final typeLabel = obx.QueryStringProperty<DeviceObx>(
+    _entities[0].properties[16],
+  );
+
+  /// See [DeviceObx.online].
+  static final online = obx.QueryBooleanProperty<DeviceObx>(
+    _entities[0].properties[17],
+  );
+
+  /// See [DeviceObx.configTsMillis].
+  static final configTsMillis = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[18],
+  );
+
+  /// See [DeviceObx.stateTsMillis].
+  static final stateTsMillis = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[19],
+  );
+
+  /// See [DeviceObx.lastSeenMillis].
+  static final lastSeenMillis = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[20],
+  );
+
+  /// See [DeviceObx.stateSeq].
+  static final stateSeq = obx.QueryIntegerProperty<DeviceObx>(
+    _entities[0].properties[21],
+  );
+
+  /// See [DeviceObx.stateEtag].
+  static final stateEtag = obx.QueryStringProperty<DeviceObx>(
+    _entities[0].properties[22],
   );
 }
 
@@ -536,5 +1023,106 @@ class RoomObx_ {
   /// see [RoomObx.devices]
   static final devices = obx.QueryBacklinkToMany<DeviceObx, RoomObx>(
     DeviceObx_.room,
+  );
+}
+
+/// [DeviceShadowObx] entity fields to define ObjectBox queries.
+class DeviceShadowObx_ {
+  /// See [DeviceShadowObx.dbid].
+  static final dbid = obx.QueryIntegerProperty<DeviceShadowObx>(
+    _entities[2].properties[0],
+  );
+
+  /// See [DeviceShadowObx.deviceId].
+  static final deviceId = obx.QueryStringProperty<DeviceShadowObx>(
+    _entities[2].properties[1],
+  );
+
+  /// See [DeviceShadowObx.rawStateJson].
+  static final rawStateJson = obx.QueryStringProperty<DeviceShadowObx>(
+    _entities[2].properties[2],
+  );
+
+  /// See [DeviceShadowObx.tsMillis].
+  static final tsMillis = obx.QueryIntegerProperty<DeviceShadowObx>(
+    _entities[2].properties[3],
+  );
+
+  /// See [DeviceShadowObx.seq].
+  static final seq = obx.QueryIntegerProperty<DeviceShadowObx>(
+    _entities[2].properties[4],
+  );
+
+  /// See [DeviceShadowObx.etag].
+  static final etag = obx.QueryStringProperty<DeviceShadowObx>(
+    _entities[2].properties[5],
+  );
+}
+
+/// [PendingCommandObx] entity fields to define ObjectBox queries.
+class PendingCommandObx_ {
+  /// See [PendingCommandObx.id].
+  static final id = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[0],
+  );
+
+  /// See [PendingCommandObx.cmdId].
+  static final cmdId = obx.QueryStringProperty<PendingCommandObx>(
+    _entities[3].properties[1],
+  );
+
+  /// See [PendingCommandObx.deviceId].
+  static final deviceId = obx.QueryStringProperty<PendingCommandObx>(
+    _entities[3].properties[2],
+  );
+
+  /// See [PendingCommandObx.topic].
+  static final topic = obx.QueryStringProperty<PendingCommandObx>(
+    _entities[3].properties[3],
+  );
+
+  /// See [PendingCommandObx.payloadJson].
+  static final payloadJson = obx.QueryStringProperty<PendingCommandObx>(
+    _entities[3].properties[4],
+  );
+
+  /// See [PendingCommandObx.qos].
+  static final qos = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[5],
+  );
+
+  /// See [PendingCommandObx.statusIndex].
+  static final statusIndex = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[6],
+  );
+
+  /// See [PendingCommandObx.error].
+  static final error = obx.QueryStringProperty<PendingCommandObx>(
+    _entities[3].properties[7],
+  );
+
+  /// See [PendingCommandObx.createdAt].
+  static final createdAt = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[8],
+  );
+
+  /// See [PendingCommandObx.sentAt].
+  static final sentAt = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[9],
+  );
+
+  /// See [PendingCommandObx.completedAt].
+  static final completedAt = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[10],
+  );
+
+  /// See [PendingCommandObx.attempts].
+  static final attempts = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[11],
+  );
+
+  /// See [PendingCommandObx.backoffMs].
+  static final backoffMs = obx.QueryIntegerProperty<PendingCommandObx>(
+    _entities[3].properties[12],
   );
 }

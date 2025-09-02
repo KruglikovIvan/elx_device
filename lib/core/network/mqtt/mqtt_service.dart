@@ -95,6 +95,18 @@ class MqttService {
     }
   }
 
+  Future<void> connectWithRetry({int maxAttempts = 6}) async {
+    var attempt = 0;
+    while (!isConnected && attempt < maxAttempts) {
+      await connect();
+      if (isConnected) break;
+      final base = 1000 * (1 << attempt); // 1s,2s,4s,8s...
+      final backoff = base.clamp(1000, 15000);
+      await Future.delayed(Duration(milliseconds: backoff + (backoff * 0.1).toInt())); // +10% jitter
+      attempt++;
+    }
+  }
+
   void _onConnected() {
     _connState.add(MqttConnectionState.connected);
     debugPrint('[MQTT][svc] Connected');

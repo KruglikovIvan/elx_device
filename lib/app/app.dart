@@ -9,7 +9,6 @@ class AppRoot extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(objectBoxProvider);
     ref.watch(seedProvider);
 
     final GoRouter router = ref.watch(routerProvider);
